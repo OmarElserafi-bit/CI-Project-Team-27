@@ -1,0 +1,100 @@
+{
+  "run_id": "probe_linear_100pct_trial7",
+  "member": "Moaz",
+  "status": "completed",
+  "commit_hash": "d538cc1",
+  "timestamp_utc": "2026-12-04T18:42:10.275945+00:00",
+  "seed": 42,
+  "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "hardware": {
+    "os": "Linux 7.0.0-44-generic",
+    "python": "3.12.16",
+    "torch": "2.15.0+cu132",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "gpu_vram_gb": 7.62
+  },
+  "sessions": 1,
+  "training_time_sec": 0.905,
+  "peak_gpu_memory_mb": 8.34,
+  "config": {
+    "run_id": "probe_linear_100pct_trial7",
+    "probe_type": "linear",
+    "label_fraction": 1.0,
+    "trial_id": 7,
+    "encoder_checkpoint": "/home/moaz-elhawwary/ASU_Projects/CI/CI-Project-Team-27/checkpoints/ae_run3_latent256_best.pt",
+    "ae_run_id": "ae_run3_latent256",
+    "latent_dim": 256,
+    "standardize_latents": true,
+    "batch_size": 128,
+    "max_steps": 3000,
+    "eval_every_steps": 100,
+    "patience_evals": 8,
+    "seed": 42,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "optimizer": "adamw"
+  },
+  "metrics": {
+    "val_top1_acc": 0.43,
+    "val_macro_f1": 0.414397,
+    "val_loss": 1.801148,
+    "best_step": 200,
+    "total_steps": 1000,
+    "probe_parameters": 2570,
+    "encoder_parameters_frozen": 2191104,
+    "total_parameters": 2193674,
+    "probe_inference_ms_per_img": 0.00278,
+    "end_to_end_inference_ms_per_img": 0.046
+  },
+  "history": {
+    "steps": [
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900,
+      1000
+    ],
+    "train_loss": [
+      1.932484,
+      1.747341,
+      1.70284,
+      1.685031,
+      1.670597,
+      1.662306,
+      1.650439,
+      1.653569,
+      1.647628,
+      1.639765
+    ],
+    "val_acc": [
+      0.41,
+      0.43,
+      0.424615,
+      0.419231,
+      0.424615,
+      0.422308,
+      0.412308,
+      0.408462,
+      0.416923,
+      0.427692
+    ],
+    "val_macro_f1": [
+      0.391472,
+      0.414397,
+      0.410513,
+      0.403158,
+      0.4114,
+      0.408624,
+      0.399147,
+      0.396478,
+      0.40158,
+      0.411902
+    ]
+  }
+}
