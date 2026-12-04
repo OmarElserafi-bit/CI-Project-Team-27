@@ -54,12 +54,12 @@ All autoencoder runs use the same per-pixel MSE reconstruction metric over `[0, 
 
 | Setting | Value | Details |
 | :--- | :--- | :--- |
-| `epochs` | `30` | Run 1 converged at Epoch 28 (`VAL MSE = 0.014546`, `59.1 s` on RTX 3060). |
-| `batch_size` / `lr` / `optimizer` | `128` / `1e-3` / `Adam` | `seed = 42`, `loss_metric = "mse"`. |
-| Run 1 — Default *(Omar)* | `latent_dim = 64`, `denoising = False`, `is_vae = False` | Baseline `VAL MSE = 0.014546`, `64/64` active latent units. |
-| Runs 2 & 3 — Latent Width *(Mohammed)* | Smaller & larger `latent_dim` (e.g., `16`/`32` and `128`/`256`) | `epochs = 30`, `is_vae = False`, `beta = 0.0`. |
-| Run 4 — Denoising *(Mohammed)* | `latent_dim = 64`, `denoising = True`, `noise_sigma = 0.1` | Gaussian noise applied to inputs only (clamped to `[0, 1]`); clean target loss. |
-| Optional VAE Study *(Mohammed)* | `latent_dim = 64`, `is_vae = True`, `beta = 1.0` | Per-pixel KL normalization (`kl / 12288`) matching MSE scale; optional `kl_warmup_epochs = 5`. |
+| `epochs` | `30` | All runs use identical training schedule (`batch_size = 128`, `lr = 1e-3`, `Adam`, `seed = 42`, `loss_metric = "mse"`). |
+| Run 1 — Default *(Omar)* | `latent_dim = 64`, `denoising = False`, `is_vae = False` | `VAL MSE = 0.014546` (Epoch 28), `64/64` active units. |
+| Run 2 — Smaller Latent *(Mohammed)* | `latent_dim = 16`, `denoising = False`, `is_vae = False` | `VAL MSE = 0.024530` (Epoch 30), `16/16` active units. |
+| **Run 3 — Larger Latent *(Mohammed, Chosen)*** | **`latent_dim = 256`**, `denoising = False`, `is_vae = False` | **Lowest `VAL MSE = 0.007792`** (Epoch 22), `256/256` active units — chosen encoder for Steps 3 & 4. |
+| Run 4 — Denoising *(Mohammed)* | `latent_dim = 64`, `denoising = True`, `noise_sigma = 0.1` | `VAL MSE = 0.014593` (Epoch 24), `64/64` active units; Gaussian noise on inputs only, clean target loss. |
+| Optional VAE Study *(Mohammed)* | `latent_dim = 64`, `is_vae = True`, `beta = 1.0` | `VAL MSE = 0.015256` (Epoch 26), `64/64` active units; per-pixel KL normalization (`kl / 12288`), `kl_warmup_epochs = 5`. |
 
 ---
 
@@ -69,7 +69,11 @@ All autoencoder runs use the same per-pixel MSE reconstruction metric over `[0, 
 .
 ├── configs/
 │   ├── assignment_card.json         # Team T27 class mapping and preprocessing specification
-│   └── ae_run1_default.json         # Run 1 Default autoencoder configuration
+│   ├── ae_run1_default.json         # Run 1 Default autoencoder configuration (d=64)
+│   ├── ae_run2_latent16.json        # Run 2 Smaller latent configuration (d=16)
+│   ├── ae_run3_latent256.json       # Run 3 Larger latent configuration (d=256, chosen)
+│   ├── ae_run4_denoising.json       # Run 4 Denoising autoencoder configuration (d=64, sigma=0.1)
+│   └── ae_vae_bonus.json            # Optional VAE study configuration (d=64, beta=1.0)
 ├── data/
 │   ├── splits/                      # Deterministic TRAIN / VAL / TEST / 10%-TRAIN split indices & stats
 │   └── imagenet10_64x64.npz         # Compact 166 MB dataset archive (gitignored; hosted on Drive)
@@ -79,15 +83,19 @@ All autoencoder runs use the same per-pixel MSE reconstruction metric over `[0, 
 │   ├── utils.py                     # Seeding, hardware profiling, run logging, SHA-256 registry, NPZImageDataset
 │   ├── dataset.py                   # Dataset preprocessing, balance verification, Table 1.1 & Figure 1
 │   ├── autoencoder.py               # Scratch ConvAutoencoder, training/resume loop, Figures 2 & 3
-│   └── latent_map.py                # VAL t-SNE/UMAP projections and k-NN class overlap analysis (Figure 4A)
+│   ├── compare_runs_fig2.py         # Combined reconstruction error curves across Runs 1–4 & VAE
+│   ├── make_table_1_2.py            # Table 1.2 summary builder across autoencoder runs
+│   ├── latent_map.py                # VAL t-SNE/UMAP projections and k-NN class overlap analysis (Figure 4A)
+│   └── latent_traversal_interp.py   # Latent dimension traversals (Figure 4B) and interpolations (Figure 4C)
 ├── results/
 │   ├── predictions.md               # Pre-study hypotheses logged prior to experimental runs
-│   ├── checkpoints.csv              # Checkpoint SHA-256 hashes and Drive links
+│   ├── checkpoints.csv              # Checkpoint SHA-256 hashes and URLs
 │   ├── runs/                        # Structured JSON logs per training run
-│   ├── tables/                      # Summary CSV/JSON tables (Table 1.1, latent overlap stats)
-│   └── figures/                     # Report figures (Figures 1, 2, 3, 4A, 4A-Overlap)
+│   ├── tables/                      # Summary CSV/JSON/MD tables (Table 1.1, Table 1.2, latent overlap stats)
+│   └── figures/                     # Report figures (Figures 1, 2, 3, 4A, 4A-Overlap, 4B, 4C)
 ├── tests/
-│   └── test_milestone1_pipeline.py  # Automated end-to-end verification tests
+│   ├── test_milestone1_pipeline.py  # Automated end-to-end Milestone 1 verification tests
+│   └── test_mohammed_scripts.py     # Unit tests for Table 1.2 and latent traversal/interpolation scripts
 └── requirements.txt
 ```
 
@@ -105,12 +113,12 @@ pip install -r requirements.txt
 python -m src.autoencoder --config configs/ae_run1_default.json --npz data/imagenet10_64x64.npz
 ```
 
-### Generate 2D Latent Maps (t-SNE & UMAP) and Overlap Analysis
+### Generate 2D Latent Maps (t-SNE & UMAP) and Overlap Analysis (Chosen Run 3 Encoder)
 ```bash
-python -m src.latent_map --checkpoint checkpoints/ae_run1_default_best.pt --npz data/imagenet10_64x64.npz
+python -m src.latent_map --checkpoint checkpoints/ae_run3_latent256_best.pt --npz data/imagenet10_64x64.npz
 ```
 
 ### Run Automated Verification Tests
 ```bash
-pytest -v tests/test_milestone1_pipeline.py
+pytest -v
 ```
