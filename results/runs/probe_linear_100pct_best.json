@@ -1,0 +1,53 @@
+{
+  "run_id": "probe_linear_100pct_best",
+  "member": "Moaz",
+  "status": "completed",
+  "commit_hash": "d538cc1",
+  "timestamp_utc": "2026-12-04T18:42:12.346864+00:00",
+  "seed": 42,
+  "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "hardware": {
+    "os": "Linux 7.0.0-44-generic",
+    "python": "3.12.16",
+    "torch": "2.15.0+cu132",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "gpu_vram_gb": 7.62
+  },
+  "sessions": 1,
+  "training_time_sec": 2.63,
+  "peak_gpu_memory_mb": 8.32,
+  "config": {
+    "run_id": "probe_linear_100pct_best",
+    "selected_from_trial": "probe_linear_100pct_trial2",
+    "probe_type": "linear",
+    "label_fraction": 1.0,
+    "ae_run_id": "ae_run3_latent256",
+    "latent_dim": 256,
+    "standardize_latents": true,
+    "batch_size": 128,
+    "max_steps": 3000,
+    "eval_every_steps": 100,
+    "patience_evals": 8,
+    "seed": 42,
+    "trial_id": 2,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "optimizer": "adamw"
+  },
+  "metrics": {
+    "val_top1_acc": 0.438462,
+    "val_macro_f1": 0.422802,
+    "test_top1_acc": 0.38,
+    "test_macro_f1": 0.359825,
+    "best_step": 2600,
+    "total_steps": 3000,
+    "probe_parameters": 2570,
+    "encoder_parameters_frozen": 2191104,
+    "total_parameters": 2193674,
+    "probe_inference_ms_per_img": 0.0033,
+    "end_to_end_inference_ms_per_img": 0.04652
+  },
+  "best_checkpoint": "/home/moaz-elhawwary/ASU_Projects/CI/CI-Project-Team-27/checkpoints/probe_linear_100pct_best.pt",
+  "checkpoint_sha256": "ea9898a9398a2f4405d7d0ceb450315af29c84fa0ed7cd20861974be3d361d1e"
+}

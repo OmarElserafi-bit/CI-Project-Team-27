@@ -15,6 +15,7 @@ data/*.tar
 data/*.zip
 data/raw/
 data/imagenet/
+data/latents/
 *.JPEG
 *.jpg
 *.jpeg

@@ -1,0 +1,136 @@
+{
+  "member": "Moaz",
+  "encoder_meta": {
+    "encoder_checkpoint": "/home/moaz-elhawwary/ASU_Projects/CI/CI-Project-Team-27/checkpoints/ae_run3_latent256_best.pt",
+    "ae_run_id": "ae_run3_latent256",
+    "latent_dim": 256,
+    "is_vae": false,
+    "encoder_num_parameters": 2191104,
+    "encode_ms_per_img": {
+      "train": 0.0536,
+      "val": 0.04226,
+      "test": 0.04322
+    },
+    "counts": {
+      "train": 11700,
+      "val": 1300,
+      "test": 500
+    }
+  },
+  "linear_probe_100pct": {
+    "run_id": "probe_linear_100pct_best",
+    "selected_from_trial": "probe_linear_100pct_trial2",
+    "winning_config": {
+      "trial_id": 2,
+      "lr": 0.0003,
+      "weight_decay": 0.0001,
+      "optimizer": "adamw"
+    },
+    "metrics": {
+      "val_top1_acc": 0.438462,
+      "val_macro_f1": 0.422802,
+      "test_top1_acc": 0.38,
+      "test_macro_f1": 0.359825,
+      "best_step": 2600,
+      "total_steps": 3000,
+      "probe_parameters": 2570,
+      "encoder_parameters_frozen": 2191104,
+      "total_parameters": 2193674,
+      "probe_inference_ms_per_img": 0.0033,
+      "end_to_end_inference_ms_per_img": 0.04652
+    },
+    "training_time_sec": 2.6298,
+    "peak_gpu_memory_mb": 8.32,
+    "checkpoint": "/home/moaz-elhawwary/ASU_Projects/CI/CI-Project-Team-27/checkpoints/probe_linear_100pct_best.pt",
+    "checkpoint_sha256": "ea9898a9398a2f4405d7d0ceb450315af29c84fa0ed7cd20861974be3d361d1e"
+  },
+  "mlp_probe_100pct": {
+    "run_id": "probe_mlp_100pct_best",
+    "selected_from_trial": "probe_mlp_100pct_trial5",
+    "winning_config": {
+      "trial_id": 5,
+      "hidden_dim": 256,
+      "dropout": 0.3,
+      "lr": 0.001,
+      "weight_decay": 0.01,
+      "optimizer": "adamw"
+    },
+    "metrics": {
+      "val_top1_acc": 0.525385,
+      "val_macro_f1": 0.520255,
+      "test_top1_acc": 0.48,
+      "test_macro_f1": 0.47109,
+      "best_step": 1100,
+      "total_steps": 1900,
+      "probe_parameters": 68362,
+      "encoder_parameters_frozen": 2191104,
+      "total_parameters": 2259466,
+      "probe_inference_ms_per_img": 0.00391,
+      "end_to_end_inference_ms_per_img": 0.04713
+    },
+    "training_time_sec": 2.0725,
+    "peak_gpu_memory_mb": 10.25,
+    "checkpoint": "/home/moaz-elhawwary/ASU_Projects/CI/CI-Project-Team-27/checkpoints/probe_mlp_100pct_best.pt",
+    "checkpoint_sha256": "b9afc523ff0fbdb079fa1c8658bfb420d375932c201230b9a320371bc534d744"
+  },
+  "linear_probe_10pct_3seeds": {
+    "seeds": [
+      42,
+      123,
+      999
+    ],
+    "n_train_labelled": 1170,
+    "reused_config": {
+      "trial_id": 2,
+      "lr": 0.0003,
+      "weight_decay": 0.0001,
+      "optimizer": "adamw"
+    },
+    "val_top1_acc": {
+      "mean": 0.344872,
+      "sd": 0.002913
+    },
+    "val_macro_f1": {
+      "mean": 0.327289,
+      "sd": 0.002918
+    },
+    "test_top1_acc": {
+      "mean": 0.33,
+      "sd": 0.008718
+    },
+    "test_macro_f1": {
+      "mean": 0.310199,
+      "sd": 0.007232
+    },
+    "per_seed": [
+      {
+        "run_id": "probe_linear_10pct_seed42",
+        "seed": 42,
+        "val_top1_acc": 0.341538,
+        "val_macro_f1": 0.323946,
+        "test_top1_acc": 0.32,
+        "test_macro_f1": 0.302073,
+        "training_time_sec": 1.5224
+      },
+      {
+        "run_id": "probe_linear_10pct_seed123",
+        "seed": 123,
+        "val_top1_acc": 0.346154,
+        "val_macro_f1": 0.328592,
+        "test_top1_acc": 0.336,
+        "test_macro_f1": 0.31593,
+        "training_time_sec": 1.2827
+      },
+      {
+        "run_id": "probe_linear_10pct_seed999",
+        "seed": 999,
+        "val_top1_acc": 0.346923,
+        "val_macro_f1": 0.329329,
+        "test_top1_acc": 0.334,
+        "test_macro_f1": 0.312594,
+        "training_time_sec": 1.2096
+      }
+    ]
+  },
+  "trials_csv": "/home/moaz-elhawwary/ASU_Projects/CI/CI-Project-Team-27/results/tables/probes_trials_summary.csv"
+}
