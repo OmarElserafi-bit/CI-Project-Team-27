@@ -1,0 +1,32 @@
+{
+  "team": "Team T27",
+  "source_mode": "kaggle_ilsvrc2012",
+  "image_size": 64,
+  "resize_method": "center_crop_square_then_bicubic_64x64",
+  "seed": 42,
+  "counts": {
+    "train": 11700,
+    "train_10pct": 1170,
+    "val": 1300,
+    "test": 500
+  },
+  "class_balance": {
+    "min_train_per_class": 1170,
+    "max_train_per_class": 1170,
+    "min_to_max_ratio": 1.0,
+    "is_well_balanced": true
+  },
+  "train_rgb_mean": [
+    0.4881,
+    0.45936,
+    0.39292
+  ],
+  "train_rgb_std": [
+    0.25855,
+    0.24885,
+    0.26662
+  ],
+  "total_converted_to_rgb": 163,
+  "total_rejected": 0,
+  "npz_size_mb": 166.01
+}

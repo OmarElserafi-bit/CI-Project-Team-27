@@ -1,0 +1,35 @@
+# Python & Virtual Environments
+.venv/
+venv/
+.wheel_cache/
+.mplcache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Data & Raw ImageNet Files (NEVER commit images or .npz to GitHub!)
+data/*.npz
+data/*.npy
+data/*.tar
+data/*.zip
+data/raw/
+data/imagenet/
+*.JPEG
+*.jpg
+*.jpeg
+*.png
+!results/figures/*.png
+
+# Model Checkpoints (Store in Google Drive & list SHA-256 hashes in results/checkpoints.csv)
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

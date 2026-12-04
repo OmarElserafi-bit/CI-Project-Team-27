@@ -1,0 +1,22 @@
+{
+  "team_name": "Team T27",
+  "course": "CSE473 Computational Intelligence (Fall 2026)",
+  "seed": 42,
+  "image_size": 64,
+  "resize_method": "center_crop_square_then_bicubic_64x64",
+  "val_fraction": 0.10,
+  "label_efficiency_fraction": 0.10,
+  "excluded_files": [],
+  "classes": [
+    { "local_label": 0, "wnid": "n01582220", "name": "magpie" },
+    { "local_label": 1, "wnid": "n02018795", "name": "bustard" },
+    { "local_label": 2, "wnid": "n02097658", "name": "silky terrier" },
+    { "local_label": 3, "wnid": "n02098105", "name": "soft-coated wheaten terrier" },
+    { "local_label": 4, "wnid": "n02206856", "name": "bee" },
+    { "local_label": 5, "wnid": "n02825657", "name": "bell cote" },
+    { "local_label": 6, "wnid": "n03372029", "name": "flute" },
+    { "local_label": 7, "wnid": "n03857828", "name": "oscilloscope" },
+    { "local_label": 8, "wnid": "n04254680", "name": "soccer ball" },
+    { "local_label": 9, "wnid": "n07614500", "name": "ice cream" }
+  ]
+}
