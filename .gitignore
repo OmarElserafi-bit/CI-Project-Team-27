@@ -21,9 +21,11 @@ data/imagenet/
 *.png
 !results/figures/*.png
 
-# Model Checkpoints (Store in Google Drive & list SHA-256 hashes in results/checkpoints.csv)
-checkpoints/
+# Model Checkpoints: only the small best-epoch files (checkpoints/*_best.pt) are tracked; *_last.pt resume files stay local.
+# SHA-256 hashes are listed in results/checkpoints.csv
 *.pt
+checkpoints/*
+!checkpoints/*_best.pt
 *.pth
 *.ckpt
 *.safetensors

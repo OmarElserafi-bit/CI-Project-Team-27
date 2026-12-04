@@ -14,9 +14,10 @@ All 10 Team T27 classes are stored in a single pre-processed archive `data/image
 - **ImageNet Terms of Access:** Each team member must accept the ImageNet terms of access (via [image-net.org](https://www.image-net.org/), Kaggle, or Hugging Face) before using the dataset.
 - **Reproducibility:** The archive can be reproduced deterministically from raw ILSVRC-2012 files using [notebooks/kaggle_build_dataset.ipynb](notebooks/kaggle_build_dataset.ipynb) or [src/dataset.py](src/dataset.py).
 
-After downloading from Drive, place the following gitignored files locally (never commit `.npz` or `.pt` binaries):
+After downloading from Drive, place the following gitignored file locally (never commit the `.npz` archive):
 1. `data/imagenet10_64x64.npz` (`166.0 MB`) — preprocessed 10-class dataset.
-2. `checkpoints/ae_run1_default_best.pt` (`5.0 MB`) — Run 1 baseline autoencoder checkpoint (SHA-256 logged in `results/checkpoints.csv`).
+
+Best-epoch autoencoder checkpoints (`checkpoints/*_best.pt`, 2–18 MB each) are committed to the repository (SHA-256 logged in `results/checkpoints.csv`); `*_last.pt` resume files stay local and gitignored.
 
 ---
 
