@@ -1,0 +1,2 @@
+checkpoint_id,run_id,member,milestone,model_name,sha256,val_metric_name,val_metric_value,cloud_url
+ckpt_ae_run1_default,ae_run1_default,Omar,M1,"ConvAutoencoder(d=64, vae=False, denoise=False)",6aa26b730b6464e1eccc23c8088e2ef70d005d3d167e8508805a700fc67eac5c,val_recon_mse,0.014546,https://drive.google.com/drive/folders/1bIduFGOnEjwRDfdVUgmXjpDjmaidgx77
