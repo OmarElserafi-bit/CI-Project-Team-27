@@ -1,0 +1,60 @@
+{
+  "checkpoint": "checkpoints\\ae_run1_default_best.pt",
+  "val_samples": 1300,
+  "latent_dim": 64,
+  "umap_generated": true,
+  "k_neighbors": 10,
+  "overall_latent_knn_purity": 0.1975,
+  "top_overlapping_pairs": [
+    {
+      "class_a_id": 0,
+      "class_a_name": "magpie",
+      "class_b_id": 1,
+      "class_b_name": "bustard",
+      "mutual_knn_cross_links": 689,
+      "closest_val_idx_a": 71,
+      "closest_val_idx_b": 250,
+      "closest_latent_distance": 17.0268
+    },
+    {
+      "class_a_id": 1,
+      "class_a_name": "bustard",
+      "class_b_id": 3,
+      "class_b_name": "soft-coated wheaten terrier",
+      "mutual_knn_cross_links": 644,
+      "closest_val_idx_a": 255,
+      "closest_val_idx_b": 437,
+      "closest_latent_distance": 17.529
+    },
+    {
+      "class_a_id": 1,
+      "class_a_name": "bustard",
+      "class_b_id": 9,
+      "class_b_name": "ice cream",
+      "mutual_knn_cross_links": 643,
+      "closest_val_idx_a": 146,
+      "closest_val_idx_b": 1237,
+      "closest_latent_distance": 24.2193
+    },
+    {
+      "class_a_id": 1,
+      "class_a_name": "bustard",
+      "class_b_id": 8,
+      "class_b_name": "soccer ball",
+      "mutual_knn_cross_links": 619,
+      "closest_val_idx_a": 157,
+      "closest_val_idx_b": 1121,
+      "closest_latent_distance": 16.305
+    },
+    {
+      "class_a_id": 1,
+      "class_a_name": "bustard",
+      "class_b_id": 4,
+      "class_b_name": "bee",
+      "mutual_knn_cross_links": 598,
+      "closest_val_idx_a": 199,
+      "closest_val_idx_b": 641,
+      "closest_latent_distance": 18.3791
+    }
+  ]
+}
