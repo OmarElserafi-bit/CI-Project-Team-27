@@ -1,0 +1,22 @@
+{
+  "run_id": "ae_run4_denoising",
+  "member": "Mohammed",
+  "model_type": "conv_autoencoder",
+  "is_vae": false,
+  "latent_dim": 64,
+  "channels": [
+    32,
+    64,
+    128
+  ],
+  "denoising": true,
+  "noise_sigma": 0.1,
+  "beta": 0.0,
+  "kl_warmup_epochs": 0,
+  "loss_metric": "mse",
+  "epochs": 30,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0,
+  "seed": 42
+}
