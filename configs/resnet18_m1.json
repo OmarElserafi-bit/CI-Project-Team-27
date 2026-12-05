@@ -1,0 +1,63 @@
+{
+  "study_name": "m1_step4c_resnet18_ceiling",
+  "member": "Youssef",
+  "milestone": "M1",
+  "npz_path": "data/imagenet10_64x64.npz",
+  "num_classes": 10,
+  "seed": 42,
+  "batch_size": 128,
+  "max_steps": 2730,
+  "eval_every_steps": 91,
+  "patience_evals": 8,
+  "note_val_contamination": "ImageNet-1k pretrained ResNet-18 saw all ILSVRC-2012 training images (which include Team T27 TRAIN and VAL splits) during pretraining. VAL metrics are optimistic and used strictly to pick among ResNet-18 trials; comparison against Team T27 models is performed on TEST ONLY as an upper reference ceiling.",
+  "trials": [
+    {
+      "trial_id": 1,
+      "input_size": 64,
+      "lr_backbone": 0.0001,
+      "lr_head": 0.001,
+      "weight_decay": 0.0001,
+      "dropout": 0.0
+    },
+    {
+      "trial_id": 2,
+      "input_size": 64,
+      "lr_backbone": 0.0003,
+      "lr_head": 0.001,
+      "weight_decay": 0.0001,
+      "dropout": 0.0
+    },
+    {
+      "trial_id": 3,
+      "input_size": 64,
+      "lr_backbone": 0.0001,
+      "lr_head": 0.0005,
+      "weight_decay": 0.001,
+      "dropout": 0.2
+    },
+    {
+      "trial_id": 4,
+      "input_size": 224,
+      "lr_backbone": 0.0001,
+      "lr_head": 0.001,
+      "weight_decay": 0.0001,
+      "dropout": 0.0
+    },
+    {
+      "trial_id": 5,
+      "input_size": 224,
+      "lr_backbone": 0.00005,
+      "lr_head": 0.001,
+      "weight_decay": 0.0001,
+      "dropout": 0.2
+    },
+    {
+      "trial_id": 6,
+      "input_size": 224,
+      "lr_backbone": 0.0001,
+      "lr_head": 0.0005,
+      "weight_decay": 0.001,
+      "dropout": 0.2
+    }
+  ]
+}
