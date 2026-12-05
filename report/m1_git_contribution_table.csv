@@ -1,0 +1,6 @@
+member,commits,non_merge_commits,active_days,code_lines_added,code_lines_removed,notebooks_lines_added,notebooks_lines_removed,other_files_lines_added,other_files_lines_removed,main_files
+Omar Elserafi,4,4,1,1763,0,291,0,15234,46,"src/dataset.py, src/autoencoder.py, src/latent_map.py, src/utils.py"
+Mohammed Mahmoud,5,5,1,240,0,0,0,741,8,"src/latent_traversal_interp.py, src/make_table_1_2.py, src/compare_runs_fig2.py, tests/test_mohammed_scripts.py"
+Moaz Elhawwary,4,3,1,1129,0,0,0,2997,9,"src/classifiers_probes.py, tests/test_classifiers_probes.py, configs/probes_m1.json, .gitignore"
+Hazem Khairy,3,1,1,1309,0,0,0,4953,2,"src/classifiers_end2end.py, src/m2_vaegan.py, tests/test_hazem_pipeline.py, results/checkpoints.csv"
+Youssef Khayrat,4,4,1,2610,6,0,0,2746,8,"src/pretrained_reference_eval.py, src/step_trainer_harness.py, src/git_contribution_report.py, src/evaluate_checkpoint.py"
