@@ -1,0 +1,60 @@
+{
+  "classifier": "c3_random_init",
+  "seeds": [
+    42,
+    123,
+    999
+  ],
+  "val_top1_acc_mean": 0.5546153333333333,
+  "val_top1_acc_std": 0.009607849360462148,
+  "val_macro_f1_mean": 0.5569816666666667,
+  "val_macro_f1_std": 0.008662102881710269,
+  "test_top1_acc_mean": 0.566,
+  "test_top1_acc_std": 0.021071307505705437,
+  "test_macro_f1_mean": 0.5646916666666667,
+  "test_macro_f1_std": 0.018803877959966988,
+  "per_seed": [
+    {
+      "best_step": 2730,
+      "steps_completed": 2730,
+      "val_top1_acc": 0.562308,
+      "val_macro_f1": 0.561247,
+      "val_loss": 3.006168,
+      "params": {
+        "total": 2225290,
+        "trainable": 2225290
+      },
+      "test_top1_acc": 0.568,
+      "test_macro_f1": 0.564554,
+      "test_loss": 3.049846
+    },
+    {
+      "best_step": 2457,
+      "steps_completed": 2730,
+      "val_top1_acc": 0.543846,
+      "val_macro_f1": 0.547014,
+      "val_loss": 2.942309,
+      "params": {
+        "total": 2225290,
+        "trainable": 2225290
+      },
+      "test_top1_acc": 0.586,
+      "test_macro_f1": 0.583564,
+      "test_loss": 3.185962
+    },
+    {
+      "best_step": 1820,
+      "steps_completed": 2548,
+      "val_top1_acc": 0.557692,
+      "val_macro_f1": 0.562684,
+      "val_loss": 2.478805,
+      "params": {
+        "total": 2225290,
+        "trainable": 2225290
+      },
+      "test_top1_acc": 0.544,
+      "test_macro_f1": 0.545957,
+      "test_loss": 2.689187
+    }
+  ]
+}
