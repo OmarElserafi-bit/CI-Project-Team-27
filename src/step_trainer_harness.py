@@ -108,6 +108,10 @@ def evaluate_image_classifier(
       - Optional `y_true`, `y_pred`, `probs`, and 10x10 `confusion_matrix`
     """
     dev = torch.device(device) if device is not None else get_device()
+    if dev.type == "cuda":
+        # Disable Ampere TF32 during evaluation for exact IEEE-754 FP32 reproducibility across GPUs
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
     model.eval()
     criterion = nn.CrossEntropyLoss(reduction="sum")
 

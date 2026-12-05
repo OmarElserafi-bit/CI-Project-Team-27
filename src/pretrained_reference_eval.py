@@ -987,13 +987,14 @@ def generate_figure_5_confusion_matrices(
     b_as_a_idx = b_as_a_idx[np.argsort(-probs_b[b_as_a_idx, ca])] if len(b_as_a_idx) > 0 else b_as_a_idx
 
     n_cols = 4
-    fig_ex, axes_ex = plt.subplots(2, n_cols, figsize=(11, 5.8), dpi=200)
+    fig_ex, axes_ex = plt.subplots(2, n_cols, figsize=(12.0, 6.8), dpi=200)
     fig_ex.suptitle(
         f"Figure 5 (Companion) — Most-Confused TEST Class Pair Visual Examples\n"
         f"[{ca}: {class_names[ca]}] <-> [{cb}: {class_names[cb]}] "
         f"({most_confused['total_mutual_confusions']} mutual errors on TEST)",
-        fontsize=11,
+        fontsize=11.5,
         fontweight="bold",
+        y=0.97,
     )
     for row_idx, (indices, true_c, pred_c) in enumerate(
         [(a_as_b_idx, ca, cb), (b_as_a_idx, cb, ca)]
@@ -1009,11 +1010,12 @@ def generate_figure_5_confusion_matrices(
                 ax_c.set_title(
                     f"TEST #{img_i}\nTrue: {class_names[true_c]} ({true_conf:.0f}%)\n"
                     f"Pred: {class_names[pred_c]} ({conf:.0f}%)",
-                    fontsize=8,
+                    fontsize=8.5,
+                    pad=6,
                 )
             else:
                 ax_c.text(0.5, 0.5, "No further errors\nin this direction", ha="center", va="center", fontsize=8.5)
-    fig_ex.tight_layout(rect=[0, 0, 1, 0.90])
+    fig_ex.subplots_adjust(top=0.84, bottom=0.03, left=0.03, right=0.97, hspace=0.42, wspace=0.18)
     fig5_pair_path = f_dir / "fig5_most_confused_pair_examples.png"
     fig_ex.savefig(fig5_pair_path, dpi=200)
     plt.close(fig_ex)
@@ -1081,12 +1083,18 @@ def generate_figure_5_confusion_matrices(
 
     # Panel 6: Bar chart comparing TEST Macro-F1 across all 5 classifiers
     ax_bar = axes_flat[5]
-    bar_labels = [evals[k]["display_name"].split(":")[0].replace(" (", "\n(") for k in present_keys]
+    short_bar_map = {
+        "c1a_linear_probe": "1A. Frozen Linear Probe",
+        "c1b_mlp_probe": "1B. Frozen MLP Probe",
+        "c2_finetuned": "2. Fine-Tuned Encoder",
+        "c3_supervised_baseline": "3. Supervised Baseline",
+        "c4_resnet18_ceiling": "4. ResNet-18 Ceiling",
+    }
     bar_f1s = [all_summaries[k]["test_macro_f1"] for k in present_keys]
     bar_colors = ["#f59e0b", "#d97706", "#8b5cf6", "#3b82f6", "#10b981"][: len(present_keys)]
     bars = ax_bar.barh(np.arange(len(present_keys)), bar_f1s, color=bar_colors, edgecolor="#1e293b")
     ax_bar.set_yticks(np.arange(len(present_keys)))
-    ax_bar.set_yticklabels([evals[k]["display_name"][:28] for k in present_keys], fontsize=8.5)
+    ax_bar.set_yticklabels([short_bar_map.get(k, evals[k]["display_name"]) for k in present_keys], fontsize=9)
     ax_bar.invert_yaxis()
     ax_bar.set_xlim(0.0, 1.05)
     ax_bar.set_xlabel("TEST Macro-F1", fontsize=9.5, fontweight="bold")
