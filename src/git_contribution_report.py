@@ -345,13 +345,17 @@ def generate_contribution_report(
                     fontweight="bold",
                 )
 
+    max_w = max(
+        [int(member_stats[name]["weekly_commits"].get(w, 0)) for name in ordered_names for w in weeks] + [1]
+    )
+    ax_week.set_ylim(0, max_w * 1.38)
     ax_week.set_xticks(x_w)
     ax_week.set_xticklabels(weeks if weeks else ["No commits"], fontsize=9.5)
     ax_week.set_ylabel("Commits", fontsize=10.5, fontweight="bold")
     ax_week.set_xlabel("ISO Week", fontsize=10.5, fontweight="bold")
     ax_week.set_title("Weekly Commits per Member", fontsize=11.5, fontweight="bold")
     ax_week.grid(axis="y", linestyle="--", alpha=0.35)
-    ax_week.legend(fontsize=8.5, loc="upper right")
+    ax_week.legend(fontsize=8.5, loc="upper right", ncol=2)
 
     # Right panel: Stacked daily commit timeline & code LOC summary
     x_d = np.arange(max(len(days), 1))
@@ -372,6 +376,7 @@ def generate_contribution_report(
         )
         bottom += counts_d
 
+    ax_day.set_ylim(0, max(float(bottom.max()), 1.0) * 1.18)
     ax_day.set_xticks(x_d)
     ax_day.set_xticklabels(days if days else ["No commits"], rotation=25, ha="right", fontsize=9)
     ax_day.set_ylabel("Commits", fontsize=10.5, fontweight="bold")
