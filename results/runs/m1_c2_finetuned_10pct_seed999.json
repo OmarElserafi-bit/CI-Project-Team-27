@@ -1,0 +1,264 @@
+{
+  "run_id": "m1_c2_finetuned_10pct_seed999",
+  "member": "Hazem",
+  "status": "completed",
+  "commit_hash": "37eb298",
+  "timestamp_utc": "2026-12-05T01:30:28.188132+00:00",
+  "seed": 999,
+  "gpu": "Quadro P1000",
+  "hardware": {
+    "os": "Windows 11",
+    "python": "3.13.5",
+    "torch": "2.14.1+cu126",
+    "cuda_available": true,
+    "gpu_name": "Quadro P1000",
+    "gpu_vram_gb": 4.0
+  },
+  "sessions": 1,
+  "training_time_sec": 224.245,
+  "peak_gpu_memory_mb": 274.15,
+  "config": {
+    "model_name": "c2_finetuned_mlp",
+    "classifier_tag": "c2_finetuned",
+    "from_scratch": false,
+    "ae_checkpoint": "E:\\Engineering\\Senior-2\\Fall_2026\\Computer intelligence\\AG\\Project\\CI-Project-Team-27\\checkpoints\\ae_run3_latent256_best.pt",
+    "latent_dim": 256,
+    "head_type": "mlp",
+    "label_fraction": 0.1,
+    "seed": 999,
+    "batch_size": 128,
+    "max_steps": 2730,
+    "eval_every_steps": 91,
+    "patience": 8,
+    "lr_encoder": 0.001,
+    "lr_head": 0.001,
+    "weight_decay": 0.0001
+  },
+  "metrics": {
+    "best_step": 2093,
+    "steps_completed": 2730,
+    "val_top1_acc": 0.534615,
+    "val_macro_f1": 0.532932,
+    "val_loss": 2.296007,
+    "params": {
+      "total": 2225290,
+      "trainable": 2225290
+    },
+    "test_top1_acc": 0.494,
+    "test_macro_f1": 0.488415,
+    "test_loss": 2.555475
+  },
+  "history": [
+    {
+      "step": 91,
+      "train_loss": 2.692216,
+      "val_loss": 2.048207,
+      "val_top1_acc": 0.236154,
+      "val_macro_f1": 0.20419
+    },
+    {
+      "step": 182,
+      "train_loss": 1.892073,
+      "val_loss": 1.943238,
+      "val_top1_acc": 0.325385,
+      "val_macro_f1": 0.319802
+    },
+    {
+      "step": 273,
+      "train_loss": 1.721833,
+      "val_loss": 1.822855,
+      "val_top1_acc": 0.415385,
+      "val_macro_f1": 0.40068
+    },
+    {
+      "step": 364,
+      "train_loss": 1.595868,
+      "val_loss": 1.874088,
+      "val_top1_acc": 0.406154,
+      "val_macro_f1": 0.399313
+    },
+    {
+      "step": 455,
+      "train_loss": 1.487946,
+      "val_loss": 1.716726,
+      "val_top1_acc": 0.44,
+      "val_macro_f1": 0.427228
+    },
+    {
+      "step": 546,
+      "train_loss": 1.393045,
+      "val_loss": 1.719796,
+      "val_top1_acc": 0.443077,
+      "val_macro_f1": 0.435987
+    },
+    {
+      "step": 637,
+      "train_loss": 1.265181,
+      "val_loss": 1.791956,
+      "val_top1_acc": 0.458462,
+      "val_macro_f1": 0.45284
+    },
+    {
+      "step": 728,
+      "train_loss": 1.203263,
+      "val_loss": 1.747214,
+      "val_top1_acc": 0.445385,
+      "val_macro_f1": 0.42977
+    },
+    {
+      "step": 819,
+      "train_loss": 1.142923,
+      "val_loss": 1.74483,
+      "val_top1_acc": 0.46,
+      "val_macro_f1": 0.456857
+    },
+    {
+      "step": 910,
+      "train_loss": 1.058376,
+      "val_loss": 1.764462,
+      "val_top1_acc": 0.487692,
+      "val_macro_f1": 0.466844
+    },
+    {
+      "step": 1001,
+      "train_loss": 0.980669,
+      "val_loss": 1.73717,
+      "val_top1_acc": 0.495385,
+      "val_macro_f1": 0.480605
+    },
+    {
+      "step": 1092,
+      "train_loss": 0.946221,
+      "val_loss": 1.834751,
+      "val_top1_acc": 0.475385,
+      "val_macro_f1": 0.471442
+    },
+    {
+      "step": 1183,
+      "train_loss": 0.868317,
+      "val_loss": 1.943424,
+      "val_top1_acc": 0.48,
+      "val_macro_f1": 0.473052
+    },
+    {
+      "step": 1274,
+      "train_loss": 0.780326,
+      "val_loss": 1.996748,
+      "val_top1_acc": 0.479231,
+      "val_macro_f1": 0.478403
+    },
+    {
+      "step": 1365,
+      "train_loss": 0.801758,
+      "val_loss": 1.924647,
+      "val_top1_acc": 0.494615,
+      "val_macro_f1": 0.486936
+    },
+    {
+      "step": 1456,
+      "train_loss": 0.690562,
+      "val_loss": 2.103022,
+      "val_top1_acc": 0.504615,
+      "val_macro_f1": 0.500794
+    },
+    {
+      "step": 1547,
+      "train_loss": 0.647074,
+      "val_loss": 2.038667,
+      "val_top1_acc": 0.516154,
+      "val_macro_f1": 0.520825
+    },
+    {
+      "step": 1638,
+      "train_loss": 0.576078,
+      "val_loss": 2.151639,
+      "val_top1_acc": 0.505385,
+      "val_macro_f1": 0.502521
+    },
+    {
+      "step": 1729,
+      "train_loss": 0.551356,
+      "val_loss": 2.140891,
+      "val_top1_acc": 0.502308,
+      "val_macro_f1": 0.506585
+    },
+    {
+      "step": 1820,
+      "train_loss": 0.501203,
+      "val_loss": 2.234986,
+      "val_top1_acc": 0.513077,
+      "val_macro_f1": 0.512292
+    },
+    {
+      "step": 1911,
+      "train_loss": 0.464628,
+      "val_loss": 2.20133,
+      "val_top1_acc": 0.522308,
+      "val_macro_f1": 0.519173
+    },
+    {
+      "step": 2002,
+      "train_loss": 0.412604,
+      "val_loss": 2.288329,
+      "val_top1_acc": 0.511538,
+      "val_macro_f1": 0.515639
+    },
+    {
+      "step": 2093,
+      "train_loss": 0.383653,
+      "val_loss": 2.296007,
+      "val_top1_acc": 0.534615,
+      "val_macro_f1": 0.532932
+    },
+    {
+      "step": 2184,
+      "train_loss": 0.344874,
+      "val_loss": 2.432005,
+      "val_top1_acc": 0.523846,
+      "val_macro_f1": 0.524157
+    },
+    {
+      "step": 2275,
+      "train_loss": 0.336039,
+      "val_loss": 2.410897,
+      "val_top1_acc": 0.532308,
+      "val_macro_f1": 0.529652
+    },
+    {
+      "step": 2366,
+      "train_loss": 0.312818,
+      "val_loss": 2.442284,
+      "val_top1_acc": 0.523846,
+      "val_macro_f1": 0.520676
+    },
+    {
+      "step": 2457,
+      "train_loss": 0.307144,
+      "val_loss": 2.45215,
+      "val_top1_acc": 0.524615,
+      "val_macro_f1": 0.524493
+    },
+    {
+      "step": 2548,
+      "train_loss": 0.284216,
+      "val_loss": 2.455179,
+      "val_top1_acc": 0.530769,
+      "val_macro_f1": 0.530758
+    },
+    {
+      "step": 2639,
+      "train_loss": 0.287715,
+      "val_loss": 2.451043,
+      "val_top1_acc": 0.529231,
+      "val_macro_f1": 0.52828
+    },
+    {
+      "step": 2730,
+      "train_loss": 0.277645,
+      "val_loss": 2.45279,
+      "val_top1_acc": 0.531538,
+      "val_macro_f1": 0.532148
+    }
+  ],
+  "checkpoint": "E:\\Engineering\\Senior-2\\Fall_2026\\Computer intelligence\\AG\\Project\\CI-Project-Team-27\\checkpoints\\m1_c2_finetuned_10pct_seed999_best.pt"
+}

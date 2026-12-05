@@ -1,0 +1,261 @@
+{
+  "run_id": "m1_c3_random_init_100pct_t4",
+  "member": "Hazem",
+  "status": "completed",
+  "commit_hash": "37eb298",
+  "timestamp_utc": "2026-12-05T00:25:55.646431+00:00",
+  "seed": 42,
+  "gpu": "Quadro P1000",
+  "hardware": {
+    "os": "Windows 11",
+    "python": "3.13.5",
+    "torch": "2.14.1+cu126",
+    "cuda_available": true,
+    "gpu_name": "Quadro P1000",
+    "gpu_vram_gb": 4.0
+  },
+  "sessions": 1,
+  "training_time_sec": 250.737,
+  "peak_gpu_memory_mb": 274.15,
+  "config": {
+    "model_name": "c3_random_init_mlp",
+    "classifier_tag": "c3_random_init",
+    "from_scratch": true,
+    "ae_checkpoint": null,
+    "latent_dim": 256,
+    "head_type": "mlp",
+    "label_fraction": 1.0,
+    "seed": 42,
+    "batch_size": 128,
+    "max_steps": 2730,
+    "eval_every_steps": 91,
+    "patience": 8,
+    "lr_encoder": 0.0003,
+    "lr_head": 0.003,
+    "weight_decay": 0.0001
+  },
+  "metrics": {
+    "best_step": 2184,
+    "steps_completed": 2730,
+    "val_top1_acc": 0.681538,
+    "val_macro_f1": 0.679154,
+    "val_loss": 1.005924,
+    "params": {
+      "total": 2225290,
+      "trainable": 2225290
+    }
+  },
+  "history": [
+    {
+      "step": 91,
+      "train_loss": 1.996251,
+      "val_loss": 1.643842,
+      "val_top1_acc": 0.449231,
+      "val_macro_f1": 0.417202
+    },
+    {
+      "step": 182,
+      "train_loss": 1.661931,
+      "val_loss": 1.534344,
+      "val_top1_acc": 0.489231,
+      "val_macro_f1": 0.464464
+    },
+    {
+      "step": 273,
+      "train_loss": 1.565114,
+      "val_loss": 1.499824,
+      "val_top1_acc": 0.498462,
+      "val_macro_f1": 0.480096
+    },
+    {
+      "step": 364,
+      "train_loss": 1.484387,
+      "val_loss": 1.36348,
+      "val_top1_acc": 0.533077,
+      "val_macro_f1": 0.515691
+    },
+    {
+      "step": 455,
+      "train_loss": 1.438103,
+      "val_loss": 1.416953,
+      "val_top1_acc": 0.536154,
+      "val_macro_f1": 0.515397
+    },
+    {
+      "step": 546,
+      "train_loss": 1.34981,
+      "val_loss": 1.300874,
+      "val_top1_acc": 0.564615,
+      "val_macro_f1": 0.55272
+    },
+    {
+      "step": 637,
+      "train_loss": 1.312764,
+      "val_loss": 1.23238,
+      "val_top1_acc": 0.598462,
+      "val_macro_f1": 0.592991
+    },
+    {
+      "step": 728,
+      "train_loss": 1.253054,
+      "val_loss": 1.250972,
+      "val_top1_acc": 0.594615,
+      "val_macro_f1": 0.589603
+    },
+    {
+      "step": 819,
+      "train_loss": 1.204995,
+      "val_loss": 1.207566,
+      "val_top1_acc": 0.606923,
+      "val_macro_f1": 0.610003
+    },
+    {
+      "step": 910,
+      "train_loss": 1.170345,
+      "val_loss": 1.157511,
+      "val_top1_acc": 0.619231,
+      "val_macro_f1": 0.613708
+    },
+    {
+      "step": 1001,
+      "train_loss": 1.133474,
+      "val_loss": 1.152862,
+      "val_top1_acc": 0.615385,
+      "val_macro_f1": 0.605748
+    },
+    {
+      "step": 1092,
+      "train_loss": 1.101365,
+      "val_loss": 1.124824,
+      "val_top1_acc": 0.634615,
+      "val_macro_f1": 0.629285
+    },
+    {
+      "step": 1183,
+      "train_loss": 1.084499,
+      "val_loss": 1.120129,
+      "val_top1_acc": 0.636923,
+      "val_macro_f1": 0.632554
+    },
+    {
+      "step": 1274,
+      "train_loss": 1.047568,
+      "val_loss": 1.080827,
+      "val_top1_acc": 0.653077,
+      "val_macro_f1": 0.649413
+    },
+    {
+      "step": 1365,
+      "train_loss": 1.01188,
+      "val_loss": 1.086595,
+      "val_top1_acc": 0.656923,
+      "val_macro_f1": 0.654321
+    },
+    {
+      "step": 1456,
+      "train_loss": 0.996825,
+      "val_loss": 1.076584,
+      "val_top1_acc": 0.636923,
+      "val_macro_f1": 0.638069
+    },
+    {
+      "step": 1547,
+      "train_loss": 0.962497,
+      "val_loss": 1.053125,
+      "val_top1_acc": 0.656923,
+      "val_macro_f1": 0.651479
+    },
+    {
+      "step": 1638,
+      "train_loss": 0.946109,
+      "val_loss": 1.031295,
+      "val_top1_acc": 0.666154,
+      "val_macro_f1": 0.665907
+    },
+    {
+      "step": 1729,
+      "train_loss": 0.92652,
+      "val_loss": 1.044393,
+      "val_top1_acc": 0.659231,
+      "val_macro_f1": 0.657917
+    },
+    {
+      "step": 1820,
+      "train_loss": 0.894056,
+      "val_loss": 1.019868,
+      "val_top1_acc": 0.657692,
+      "val_macro_f1": 0.65979
+    },
+    {
+      "step": 1911,
+      "train_loss": 0.877917,
+      "val_loss": 1.052321,
+      "val_top1_acc": 0.649231,
+      "val_macro_f1": 0.64603
+    },
+    {
+      "step": 2002,
+      "train_loss": 0.870049,
+      "val_loss": 1.034198,
+      "val_top1_acc": 0.655385,
+      "val_macro_f1": 0.654442
+    },
+    {
+      "step": 2093,
+      "train_loss": 0.831326,
+      "val_loss": 1.021731,
+      "val_top1_acc": 0.658462,
+      "val_macro_f1": 0.655978
+    },
+    {
+      "step": 2184,
+      "train_loss": 0.836909,
+      "val_loss": 1.005924,
+      "val_top1_acc": 0.681538,
+      "val_macro_f1": 0.679154
+    },
+    {
+      "step": 2275,
+      "train_loss": 0.816742,
+      "val_loss": 1.00624,
+      "val_top1_acc": 0.670769,
+      "val_macro_f1": 0.668559
+    },
+    {
+      "step": 2366,
+      "train_loss": 0.814644,
+      "val_loss": 1.001524,
+      "val_top1_acc": 0.673846,
+      "val_macro_f1": 0.673718
+    },
+    {
+      "step": 2457,
+      "train_loss": 0.794431,
+      "val_loss": 1.001759,
+      "val_top1_acc": 0.677692,
+      "val_macro_f1": 0.676686
+    },
+    {
+      "step": 2548,
+      "train_loss": 0.79649,
+      "val_loss": 1.002291,
+      "val_top1_acc": 0.679231,
+      "val_macro_f1": 0.678218
+    },
+    {
+      "step": 2639,
+      "train_loss": 0.794772,
+      "val_loss": 1.00218,
+      "val_top1_acc": 0.674615,
+      "val_macro_f1": 0.673034
+    },
+    {
+      "step": 2730,
+      "train_loss": 0.788976,
+      "val_loss": 1.00143,
+      "val_top1_acc": 0.676923,
+      "val_macro_f1": 0.676212
+    }
+  ],
+  "checkpoint": "E:\\Engineering\\Senior-2\\Fall_2026\\Computer intelligence\\AG\\Project\\CI-Project-Team-27\\checkpoints\\m1_c3_random_init_100pct_t4_best.pt"
+}

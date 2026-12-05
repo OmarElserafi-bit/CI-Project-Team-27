@@ -16,8 +16,13 @@
 ---
 
 ## Study 2: Milestone 1 — 10% Label Efficiency (Table 1.4)
-- **Authors:** *(To be completed and committed by Moaz & Hazem prior to Step 4)*
-- **Predictions:** *(Pending)*
+- **Authors:** Hazem *(Moaz probe predictions pending)*
+- **Status:** Hazem's predictions committed prior to executing `m1_c2_finetuned` and `m1_c3_random_init`
+- **Hazem's Predictions (Classifier 2 vs Classifier 3 at 100% & 10% Labels):**
+  1. **100% Labels (Classifier 2 vs Classifier 3):** With all 11,700 labelled `TRAIN` images (1,170 per class), Classifier 3 (Supervised Baseline from random weights) can learn task-specific features directly from labels and should perform competitively with, or close to, Classifier 2 (Fine-Tuned Encoder), provided both use identical architecture and `max_steps = 2730`.
+  2. **10% Labels (Classifier 2 vs Classifier 3 — Slide 36):** With only 1,170 labelled `TRAIN` images (117 per class), the **2 vs 3** gap will widen in favour of Classifier 2 (Fine-Tuned Encoder). Classifier 3 starts from random weights and is prone to overfitting on 117 images/class, whereas Classifier 2 starts from convolutional features already learned on 100% unlabelled `TRAIN` images (`ae_run3_latent256_best.pt`).
+  3. **Differential Learning Rates:** Using $\text{lr}_{\text{encoder}} < \text{lr}_{\text{head}}$ (e.g. `3e-4` vs `1e-3`) for Classifier 2 will outperform equal high learning rates by preserving pretrained edge/texture filters while the freshly initialised head adapts.
+  4. **What would change the prediction:** If Classifier 3 matches or beats Classifier 2 at 10% labels, it would indicate that pixel-MSE autoencoder features (`d=256`) were too reconstruction-oriented or that `lr_encoder` was too high and overwrote the pretrained weights early.
 
 ---
 

@@ -1,0 +1,261 @@
+{
+  "run_id": "m1_c2_finetuned_100pct_t1",
+  "member": "Hazem",
+  "status": "completed",
+  "commit_hash": "37eb298",
+  "timestamp_utc": "2026-12-05T00:38:28.503636+00:00",
+  "seed": 42,
+  "gpu": "Quadro P1000",
+  "hardware": {
+    "os": "Windows 11",
+    "python": "3.13.5",
+    "torch": "2.14.1+cu126",
+    "cuda_available": true,
+    "gpu_name": "Quadro P1000",
+    "gpu_vram_gb": 4.0
+  },
+  "sessions": 1,
+  "training_time_sec": 249.041,
+  "peak_gpu_memory_mb": 274.15,
+  "config": {
+    "model_name": "c2_finetuned_mlp",
+    "classifier_tag": "c2_finetuned",
+    "from_scratch": false,
+    "ae_checkpoint": "E:\\Engineering\\Senior-2\\Fall_2026\\Computer intelligence\\AG\\Project\\CI-Project-Team-27\\checkpoints\\ae_run3_latent256_best.pt",
+    "latent_dim": 256,
+    "head_type": "mlp",
+    "label_fraction": 1.0,
+    "seed": 42,
+    "batch_size": 128,
+    "max_steps": 2730,
+    "eval_every_steps": 91,
+    "patience": 8,
+    "lr_encoder": 0.0001,
+    "lr_head": 0.001,
+    "weight_decay": 0.0001
+  },
+  "metrics": {
+    "best_step": 2548,
+    "steps_completed": 2730,
+    "val_top1_acc": 0.573846,
+    "val_macro_f1": 0.568454,
+    "val_loss": 1.292893,
+    "params": {
+      "total": 2225290,
+      "trainable": 2225290
+    }
+  },
+  "history": [
+    {
+      "step": 91,
+      "train_loss": 3.756868,
+      "val_loss": 2.091541,
+      "val_top1_acc": 0.283077,
+      "val_macro_f1": 0.260552
+    },
+    {
+      "step": 182,
+      "train_loss": 2.049994,
+      "val_loss": 1.905708,
+      "val_top1_acc": 0.360769,
+      "val_macro_f1": 0.345069
+    },
+    {
+      "step": 273,
+      "train_loss": 1.917367,
+      "val_loss": 1.779243,
+      "val_top1_acc": 0.396154,
+      "val_macro_f1": 0.382804
+    },
+    {
+      "step": 364,
+      "train_loss": 1.834153,
+      "val_loss": 1.727209,
+      "val_top1_acc": 0.417692,
+      "val_macro_f1": 0.39845
+    },
+    {
+      "step": 455,
+      "train_loss": 1.765386,
+      "val_loss": 1.660459,
+      "val_top1_acc": 0.432308,
+      "val_macro_f1": 0.415473
+    },
+    {
+      "step": 546,
+      "train_loss": 1.70891,
+      "val_loss": 1.624185,
+      "val_top1_acc": 0.457692,
+      "val_macro_f1": 0.44332
+    },
+    {
+      "step": 637,
+      "train_loss": 1.673761,
+      "val_loss": 1.566086,
+      "val_top1_acc": 0.482308,
+      "val_macro_f1": 0.472726
+    },
+    {
+      "step": 728,
+      "train_loss": 1.630418,
+      "val_loss": 1.527314,
+      "val_top1_acc": 0.484615,
+      "val_macro_f1": 0.479234
+    },
+    {
+      "step": 819,
+      "train_loss": 1.577254,
+      "val_loss": 1.523052,
+      "val_top1_acc": 0.504615,
+      "val_macro_f1": 0.490106
+    },
+    {
+      "step": 910,
+      "train_loss": 1.559,
+      "val_loss": 1.472822,
+      "val_top1_acc": 0.51,
+      "val_macro_f1": 0.499389
+    },
+    {
+      "step": 1001,
+      "train_loss": 1.527495,
+      "val_loss": 1.45148,
+      "val_top1_acc": 0.516923,
+      "val_macro_f1": 0.507638
+    },
+    {
+      "step": 1092,
+      "train_loss": 1.491262,
+      "val_loss": 1.439585,
+      "val_top1_acc": 0.529231,
+      "val_macro_f1": 0.518224
+    },
+    {
+      "step": 1183,
+      "train_loss": 1.494161,
+      "val_loss": 1.423358,
+      "val_top1_acc": 0.516923,
+      "val_macro_f1": 0.511978
+    },
+    {
+      "step": 1274,
+      "train_loss": 1.46046,
+      "val_loss": 1.385243,
+      "val_top1_acc": 0.545385,
+      "val_macro_f1": 0.538049
+    },
+    {
+      "step": 1365,
+      "train_loss": 1.424786,
+      "val_loss": 1.378422,
+      "val_top1_acc": 0.547692,
+      "val_macro_f1": 0.543381
+    },
+    {
+      "step": 1456,
+      "train_loss": 1.433823,
+      "val_loss": 1.369902,
+      "val_top1_acc": 0.555385,
+      "val_macro_f1": 0.548316
+    },
+    {
+      "step": 1547,
+      "train_loss": 1.402004,
+      "val_loss": 1.352025,
+      "val_top1_acc": 0.551538,
+      "val_macro_f1": 0.546562
+    },
+    {
+      "step": 1638,
+      "train_loss": 1.389736,
+      "val_loss": 1.33637,
+      "val_top1_acc": 0.556923,
+      "val_macro_f1": 0.549254
+    },
+    {
+      "step": 1729,
+      "train_loss": 1.377452,
+      "val_loss": 1.318215,
+      "val_top1_acc": 0.563846,
+      "val_macro_f1": 0.559872
+    },
+    {
+      "step": 1820,
+      "train_loss": 1.352619,
+      "val_loss": 1.322133,
+      "val_top1_acc": 0.562308,
+      "val_macro_f1": 0.554247
+    },
+    {
+      "step": 1911,
+      "train_loss": 1.355641,
+      "val_loss": 1.310137,
+      "val_top1_acc": 0.566154,
+      "val_macro_f1": 0.561759
+    },
+    {
+      "step": 2002,
+      "train_loss": 1.352985,
+      "val_loss": 1.30346,
+      "val_top1_acc": 0.568462,
+      "val_macro_f1": 0.562448
+    },
+    {
+      "step": 2093,
+      "train_loss": 1.323091,
+      "val_loss": 1.30099,
+      "val_top1_acc": 0.57,
+      "val_macro_f1": 0.56671
+    },
+    {
+      "step": 2184,
+      "train_loss": 1.335746,
+      "val_loss": 1.295411,
+      "val_top1_acc": 0.573077,
+      "val_macro_f1": 0.567499
+    },
+    {
+      "step": 2275,
+      "train_loss": 1.310541,
+      "val_loss": 1.294281,
+      "val_top1_acc": 0.566154,
+      "val_macro_f1": 0.559729
+    },
+    {
+      "step": 2366,
+      "train_loss": 1.322154,
+      "val_loss": 1.293833,
+      "val_top1_acc": 0.573077,
+      "val_macro_f1": 0.567389
+    },
+    {
+      "step": 2457,
+      "train_loss": 1.308998,
+      "val_loss": 1.290792,
+      "val_top1_acc": 0.570769,
+      "val_macro_f1": 0.565408
+    },
+    {
+      "step": 2548,
+      "train_loss": 1.302434,
+      "val_loss": 1.292893,
+      "val_top1_acc": 0.573846,
+      "val_macro_f1": 0.568454
+    },
+    {
+      "step": 2639,
+      "train_loss": 1.313444,
+      "val_loss": 1.290726,
+      "val_top1_acc": 0.570769,
+      "val_macro_f1": 0.565323
+    },
+    {
+      "step": 2730,
+      "train_loss": 1.301299,
+      "val_loss": 1.292282,
+      "val_top1_acc": 0.572308,
+      "val_macro_f1": 0.567919
+    }
+  ],
+  "checkpoint": "E:\\Engineering\\Senior-2\\Fall_2026\\Computer intelligence\\AG\\Project\\CI-Project-Team-27\\checkpoints\\m1_c2_finetuned_100pct_t1_best.pt"
+}

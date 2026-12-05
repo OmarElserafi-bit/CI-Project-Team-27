@@ -1,0 +1,53 @@
+{
+  "run_id": "m1_c3_random_init_100pct_best",
+  "member": "Hazem",
+  "status": "completed",
+  "commit_hash": "37eb298",
+  "timestamp_utc": "2026-12-05T00:34:16.805236+00:00",
+  "seed": 42,
+  "gpu": "Quadro P1000",
+  "hardware": {
+    "os": "Windows 11",
+    "python": "3.13.5",
+    "torch": "2.14.1+cu126",
+    "cuda_available": true,
+    "gpu_name": "Quadro P1000",
+    "gpu_vram_gb": 4.0
+  },
+  "sessions": 1,
+  "training_time_sec": 0.0,
+  "peak_gpu_memory_mb": 0.0,
+  "config": {
+    "model_name": "c3_random_init_mlp",
+    "classifier_tag": "c3_random_init",
+    "from_scratch": true,
+    "ae_checkpoint": null,
+    "latent_dim": 256,
+    "head_type": "mlp",
+    "label_fraction": 1.0,
+    "seed": 42,
+    "batch_size": 128,
+    "max_steps": 2730,
+    "eval_every_steps": 91,
+    "patience": 8,
+    "lr_encoder": 0.001,
+    "lr_head": 0.001,
+    "weight_decay": 0.0001
+  },
+  "metrics": {
+    "best_step": 2730,
+    "steps_completed": 2730,
+    "val_top1_acc": 0.711538,
+    "val_macro_f1": 0.710555,
+    "val_loss": 0.904003,
+    "params": {
+      "total": 2225290,
+      "trainable": 2225290
+    },
+    "test_top1_acc": 0.702,
+    "test_macro_f1": 0.701179,
+    "test_loss": 0.914325
+  },
+  "winning_trial": 3,
+  "checkpoint": "E:\\Engineering\\Senior-2\\Fall_2026\\Computer intelligence\\AG\\Project\\CI-Project-Team-27\\checkpoints\\m1_c3_random_init_100pct_best_best.pt"
+}
