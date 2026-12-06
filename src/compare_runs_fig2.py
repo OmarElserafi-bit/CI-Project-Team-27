@@ -30,7 +30,9 @@ def main() -> None:
     a2.set(title="TRAIN reconstruction error (vs clean target)", xlabel="epoch", ylabel="MSE per pixel", yscale="log")
     for a in (a1, a2):
         a.grid(alpha=.3)
-    a1.legend(fontsize=7)
+    handles, labels = a1.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=8, frameon=False)  # below the plots: overlaps no curve
+    fig.subplots_adjust(bottom=0.24)
     out = PROJECT_ROOT / "results" / "figures" / "fig2_all_runs_curves.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=150, bbox_inches="tight"); plt.close(fig)
