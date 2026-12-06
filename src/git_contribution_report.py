@@ -165,6 +165,7 @@ def parse_git_history(
         "log",
         rev_range,
         "--no-merges",
+        "--ignore-cr-at-eol",
         "--numstat",
         "--date=short",
         "--format=COMMIT|%H|%an|%ae|%ad",
