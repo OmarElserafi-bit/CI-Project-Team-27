@@ -147,6 +147,9 @@ def save_run_record(
     return record_path
 
 
+TEAM_DRIVE_URL = "https://drive.google.com/drive/folders/1bIduFGOnEjwRDfdVUgmXjpDjmaidgx77"
+
+
 def register_checkpoint(
     checkpoint_path: Path,
     checkpoint_id: str,
@@ -156,7 +159,7 @@ def register_checkpoint(
     model_name: str,
     val_metric_name: str,
     val_metric_value: float,
-    cloud_url: str = "LOCAL_OR_DRIVE_LINK_PENDING",
+    cloud_url: str = TEAM_DRIVE_URL,
     csv_path: Path | None = None,
 ) -> str:
     """Compute SHA-256 hash of a checkpoint file and upsert into results/checkpoints.csv."""

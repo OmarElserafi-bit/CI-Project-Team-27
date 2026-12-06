@@ -1,0 +1,151 @@
+{
+  "seeds": [
+    42,
+    123,
+    999
+  ],
+  "rule": "|Mean_A - Mean_B| > max(SD_A, SD_B)",
+  "comparisons": [
+    {
+      "pair": "2 (Fine-Tuned) vs 1A (Linear Probe)",
+      "model_a": "c2_finetuned",
+      "model_b": "c1a_linear_probe",
+      "metrics": {
+        "val_top1_acc": {
+          "mean_a": 0.532051,
+          "sd_a": 0.002701,
+          "mean_b": 0.344872,
+          "sd_b": 0.002913,
+          "abs_mean_gap": 0.18718,
+          "max_sd": 0.002913,
+          "is_real_difference": true,
+          "verdict": "c2_finetuned"
+        },
+        "val_macro_f1": {
+          "mean_a": 0.530413,
+          "sd_a": 0.002797,
+          "mean_b": 0.327289,
+          "sd_b": 0.002918,
+          "abs_mean_gap": 0.203124,
+          "max_sd": 0.002918,
+          "is_real_difference": true,
+          "verdict": "c2_finetuned"
+        },
+        "test_top1_acc": {
+          "mean_a": 0.512667,
+          "sd_a": 0.035852,
+          "mean_b": 0.33,
+          "sd_b": 0.008718,
+          "abs_mean_gap": 0.182667,
+          "max_sd": 0.035852,
+          "is_real_difference": true,
+          "verdict": "c2_finetuned"
+        },
+        "test_macro_f1": {
+          "mean_a": 0.51016,
+          "sd_a": 0.035445,
+          "mean_b": 0.310199,
+          "sd_b": 0.007232,
+          "abs_mean_gap": 0.199961,
+          "max_sd": 0.035445,
+          "is_real_difference": true,
+          "verdict": "c2_finetuned"
+        }
+      }
+    },
+    {
+      "pair": "3 (Supervised Baseline) vs 2 (Fine-Tuned)",
+      "model_a": "c3_supervised_baseline",
+      "model_b": "c2_finetuned",
+      "metrics": {
+        "val_top1_acc": {
+          "mean_a": 0.554615,
+          "sd_a": 0.009608,
+          "mean_b": 0.532051,
+          "sd_b": 0.002701,
+          "abs_mean_gap": 0.022564,
+          "max_sd": 0.009608,
+          "is_real_difference": true,
+          "verdict": "c3_supervised_baseline"
+        },
+        "val_macro_f1": {
+          "mean_a": 0.556982,
+          "sd_a": 0.008662,
+          "mean_b": 0.530413,
+          "sd_b": 0.002797,
+          "abs_mean_gap": 0.026569,
+          "max_sd": 0.008662,
+          "is_real_difference": true,
+          "verdict": "c3_supervised_baseline"
+        },
+        "test_top1_acc": {
+          "mean_a": 0.566,
+          "sd_a": 0.021071,
+          "mean_b": 0.512667,
+          "sd_b": 0.035852,
+          "abs_mean_gap": 0.053333,
+          "max_sd": 0.035852,
+          "is_real_difference": true,
+          "verdict": "c3_supervised_baseline"
+        },
+        "test_macro_f1": {
+          "mean_a": 0.564692,
+          "sd_a": 0.018804,
+          "mean_b": 0.51016,
+          "sd_b": 0.035445,
+          "abs_mean_gap": 0.054532,
+          "max_sd": 0.035445,
+          "is_real_difference": true,
+          "verdict": "c3_supervised_baseline"
+        }
+      }
+    },
+    {
+      "pair": "3 (Supervised Baseline) vs 1A (Linear Probe)",
+      "model_a": "c3_supervised_baseline",
+      "model_b": "c1a_linear_probe",
+      "metrics": {
+        "val_top1_acc": {
+          "mean_a": 0.554615,
+          "sd_a": 0.009608,
+          "mean_b": 0.344872,
+          "sd_b": 0.002913,
+          "abs_mean_gap": 0.209744,
+          "max_sd": 0.009608,
+          "is_real_difference": true,
+          "verdict": "c3_supervised_baseline"
+        },
+        "val_macro_f1": {
+          "mean_a": 0.556982,
+          "sd_a": 0.008662,
+          "mean_b": 0.327289,
+          "sd_b": 0.002918,
+          "abs_mean_gap": 0.229693,
+          "max_sd": 0.008662,
+          "is_real_difference": true,
+          "verdict": "c3_supervised_baseline"
+        },
+        "test_top1_acc": {
+          "mean_a": 0.566,
+          "sd_a": 0.021071,
+          "mean_b": 0.33,
+          "sd_b": 0.008718,
+          "abs_mean_gap": 0.236,
+          "max_sd": 0.021071,
+          "is_real_difference": true,
+          "verdict": "c3_supervised_baseline"
+        },
+        "test_macro_f1": {
+          "mean_a": 0.564692,
+          "sd_a": 0.018804,
+          "mean_b": 0.310199,
+          "sd_b": 0.007232,
+          "abs_mean_gap": 0.254493,
+          "max_sd": 0.018804,
+          "is_real_difference": true,
+          "verdict": "c3_supervised_baseline"
+        }
+      }
+    }
+  ]
+}

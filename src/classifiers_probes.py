@@ -53,12 +53,12 @@ from src.utils import (
 
 
 # ---------------------------------------------------------------------------
-# Probe Architectures (Milestone 1 Slides 31 & 33)
+# Probe Architectures
 # ---------------------------------------------------------------------------
 
 
 class LinearProbe(nn.Module):
-    """Head A (Slide 31): Single linear layer mapping latent_dim -> num_classes logits."""
+    """Single linear layer mapping latent_dim -> num_classes logits."""
 
     def __init__(self, latent_dim: int = 256, num_classes: int = 10):
         super().__init__()
@@ -71,7 +71,7 @@ class LinearProbe(nn.Module):
 
 
 class MLPProbe(nn.Module):
-    """Head B (Slide 31): Small MLP with ONE hidden layer, ReLU, and Dropout."""
+    """Small MLP with one hidden layer, ReLU activation, and Dropout."""
 
     def __init__(
         self,
@@ -97,7 +97,7 @@ class MLPProbe(nn.Module):
 
 
 # ---------------------------------------------------------------------------
-# Frozen Encoder Loading & One-Time Latent Extraction (Slide 33)
+# Frozen Encoder Loading & One-Time Latent Extraction
 # ---------------------------------------------------------------------------
 
 
@@ -254,7 +254,7 @@ def standardize_latents_train_only(
 
 
 # ---------------------------------------------------------------------------
-# Step-Based Probe Training & Evaluation (Slides 39-42)
+# Step-Based Probe Training & Evaluation
 # ---------------------------------------------------------------------------
 
 
@@ -338,7 +338,7 @@ def train_probe_by_steps(
 ) -> dict[str, Any]:
     """
     Train a probe for a fixed step budget (mini-batch weight updates, NOT epochs)
-    with patience-based early stopping on VAL Macro-F1 (Slides 39-40).
+    with patience-based early stopping on VAL Macro-F1.
     """
     set_seed(seed)
     device = device if device is not None else get_device()
