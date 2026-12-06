@@ -17,7 +17,7 @@ All 10 Team T27 classes are stored in a single pre-processed archive `data/image
 After downloading from Drive, place the following gitignored file locally (never commit the `.npz` archive):
 1. `data/imagenet10_64x64.npz` (`166.0 MB`) — preprocessed 10-class dataset.
 
-Best-epoch autoencoder checkpoints (`checkpoints/*_best.pt`, 2–18 MB each) are committed to the repository (SHA-256 logged in `results/checkpoints.csv`); `*_last.pt` resume files stay local and gitignored.
+Model checkpoints (`checkpoints/*.pt`) are gitignored and stored on the team Google Drive folder (SHA-256 and link logged in `results/checkpoints.csv`); place them in `checkpoints/` locally.
 
 ---
 
@@ -141,7 +141,7 @@ All 10 Team T27 classes are stored in a single pre-processed archive `data/image
 After downloading from Drive, place the following gitignored file locally (never commit the `.npz` archive):
 1. `data/imagenet10_64x64.npz` (`166.0 MB`) — preprocessed 10-class dataset.
 
-Best-epoch autoencoder checkpoints (`checkpoints/*_best.pt`, 2–18 MB each) are committed to the repository (SHA-256 logged in `results/checkpoints.csv`); `*_last.pt` resume files stay local and gitignored.
+Model checkpoints (`checkpoints/*.pt`) are gitignored and stored on the team Google Drive folder (SHA-256 and link logged in `results/checkpoints.csv`); place them in `checkpoints/` locally.
 
 ---
 
