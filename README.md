@@ -86,36 +86,94 @@ All autoencoder runs use the same per-pixel MSE reconstruction metric over `[0, 
 │   ├── compare_runs_fig2.py         # Combined reconstruction error curves across Runs 1–4 & VAE
 │   ├── make_table_1_2.py            # Table 1.2 summary builder across autoencoder runs
 │   ├── latent_map.py                # VAL t-SNE/UMAP projections and k-NN class overlap analysis (Figure 4A)
-│   └── latent_traversal_interp.py   # Latent dimension traversals (Figure 4B) and interpolations (Figure 4C)
+│   ├── latent_traversal_interp.py   # Latent dimension traversals (Figure 4B) and interpolations (Figure 4C)
+│   ├── classifiers_probes.py        # Step 4A (Moaz): Frozen encoder Linear & 1-hidden-layer MLP probes (100% & 10% 3-seed)
+│   ├── classifiers_end2end.py       # Step 4B (Hazem): Fine-tuned encoder & random-init supervised baseline (100% & 10% 3-seed)
+│   ├── step_trainer_harness.py      # Step 4C (Youssef): Shared step-budget trainer, augmentation, failure logger & 3-seed SD rule
+│   ├── pretrained_reference_eval.py # Step 4C (Youssef): ImageNet-1k ResNet-18 Ceiling, Tables 1.3 & 1.4, and Figure 5 Confusion Matrices
+│   ├── evaluate_checkpoint.py       # Step 4C (Youssef): SHA-256 checkpoint verifier & VAL/TEST oral-exam evaluator
+│   └── git_contribution_report.py   # Step 4C (Youssef): Git contribution table & weekly commit chart generator
 ├── results/
 │   ├── predictions.md               # Pre-study hypotheses logged prior to experimental runs
 │   ├── checkpoints.csv              # Checkpoint SHA-256 hashes and URLs
 │   ├── runs/                        # Structured JSON logs per training run
-│   ├── tables/                      # Summary CSV/JSON/MD tables (Table 1.1, Table 1.2, latent overlap stats)
-│   └── figures/                     # Report figures (Figures 1, 2, 3, 4A, 4A-Overlap, 4B, 4C)
+│   ├── tables/                      # Summary CSV/JSON/MD tables (Tables 1.1, 1.2, 1.3, 1.4, latent overlap & confusion stats)
+│   └── figures/                     # Report figures (Figures 1, 2, 3, 4A, 4B, 4C, 5 Confusion Matrices & Git Weekly Chart)
+├── report/
+│   └── m1_git_contribution_table.*  # Per-member commits, active days, code vs notebook/data LOC & weekly chart
 ├── tests/
-│   ├── test_milestone1_pipeline.py  # Automated end-to-end Milestone 1 verification tests
-│   └── test_mohammed_scripts.py     # Unit tests for Table 1.2 and latent traversal/interpolation scripts
+│   ├── test_milestone1_pipeline.py  # Automated end-to-end Milestone 1 verification tests (Steps 1–3)
+│   ├── test_mohammed_scripts.py     # Unit tests for Table 1.2 and latent traversal/interpolation scripts
+│   ├── test_classifiers_probes.py   # Unit tests for Step 4A frozen encoder Linear & MLP probes
+│   ├── test_hazem_pipeline.py       # Unit tests for Step 4B end-to-end classifiers & M2 VAE-GAN smoke test
+│   └── test_eval_resnet18_pipeline.py # Unit tests for StepTrainer, 3-seed SD rule, ResNet-18, SHA-256 verifier & Git report
 └── requirements.txt
 ```
 
 ---
 
-## Usage
+## Milestone 1 Step 4 — Classification Results Summary (`Tables 1.3 & 1.4`)
+
+All image-trained classifiers share the exact same step budget (`max_steps = 2730`, `eval_every_steps = 91`, `patience = 8`, `batch_size = 128`), `64 × 64` image augmentation (`RandomHorizontalFlip` + `RandomCrop(64, padding=4)`), and `TRAIN`-only RGB normalization:
+
+| Classifier | 100% `VAL` Macro-F1 | 100% `TEST` Acc | 100% `TEST` Macro-F1 | 10% `TEST` Macro-F1 (`Mean ± SD`, 3 seeds) |
+| :--- | :---: | :---: | :---: | :---: |
+| **1A. Frozen Encoder + Linear Probe** *(Moaz)* | `0.4228` | `38.00%` | `0.3598` | `0.3102 ± 0.0072` |
+| **1B. Frozen Encoder + MLP Probe (1-hidden)** *(Moaz)* | `0.5203` | `48.00%` | `0.4711` | *(100% labels only)* |
+| **2. Fine-Tuned Encoder + MLP Head** *(Hazem)* | `0.6954` | `65.40%` | `0.6499` | `0.5102 ± 0.0354` |
+| **3. Supervised Baseline (Same Arch, Random Init)** *(Hazem)* | **`0.7106`** *(Fig 5)* | **`70.20%`** | **`0.7012`** | **`0.5647 ± 0.0188`** |
+| **4. Pretrained Reference Ceiling: ResNet-18 (`224×224`)** *(Youssef)* | `0.9761*` *(optimistic)* | **`96.80%`** | **`0.9681`** | *(Upper ceiling, `TEST` only)* |
+
+- **Most-Confused `TEST` Pair (Figure 5, Best `VAL` Non-Pretrained Classifier #3):** `2: silky terrier` $\leftrightarrow$ `3: soft-coated wheaten terrier` (`25` mutual errors: `9` silky $\to$ wheaten + `16` wheaten $\to$ silky).
+
+---
+
+## Usage & Reproducing Tables / Checkpoints
 
 ### Install Dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### Train an Autoencoder Run
+### Rebuild the 10-Class `64 × 64` RGB Dataset Subset from Raw ILSVRC-2012 Files (`Table 1.1` & `Figure 1`)
+```bash
+python -m src.dataset --source-mode filesystem --raw-root /path/to/ILSVRC2012 --output-npz data/imagenet10_64x64.npz
+```
+*(Or execute [notebooks/kaggle_build_dataset.ipynb](notebooks/kaggle_build_dataset.ipynb) directly on Kaggle with `imagenet-object-localization-challenge` attached.)*
+
+### Train an Autoencoder Run & Reproduce `Table 1.2`
 ```bash
 python -m src.autoencoder --config configs/ae_run1_default.json --npz data/imagenet10_64x64.npz
+python -m src.make_table_1_2
 ```
 
-### Generate 2D Latent Maps (t-SNE & UMAP) and Overlap Analysis (Chosen Run 3 Encoder)
+### Generate 2D Latent Maps (t-SNE & UMAP), Traversals & Interpolations (Chosen Run 3 Encoder, `d=256`)
 ```bash
 python -m src.latent_map --checkpoint checkpoints/ae_run3_latent256_best.pt --npz data/imagenet10_64x64.npz
+python -m src.latent_traversal_interp --checkpoint checkpoints/ae_run3_latent256_best.pt --npz data/imagenet10_64x64.npz
+```
+
+### Reproduce `Table 1.3`, `Table 1.4` & `Figure 5` Confusion Matrices
+```bash
+# Regenerate Table 1.3, Table 1.4 (with 3-seed SD gap checks) and Figure 5 from saved runs & checkpoints:
+python -m src.pretrained_reference_eval --mode tables --npz data/imagenet10_64x64.npz
+python -m src.pretrained_reference_eval --mode fig5 --npz data/imagenet10_64x64.npz
+
+# Or rerun all 6 ResNet-18 Ceiling trials + tables + Figure 5 end-to-end:
+python -m src.pretrained_reference_eval --mode all --npz data/imagenet10_64x64.npz
+```
+
+### Verify All Checkpoint SHA-256 Hashes & Reproduce Any Table Metric (`VAL` or `TEST`)
+```bash
+python -m src.evaluate_checkpoint --verify-all
+python -m src.evaluate_checkpoint --checkpoint-id ckpt_ae_run3_latent256 --split val
+python -m src.evaluate_checkpoint --checkpoint-id m1_c3_random_init_100pct_best --split test
+python -m src.evaluate_checkpoint --checkpoint-id ckpt_m1_c4_resnet18_100pct_best --split test
+```
+
+### Regenerate Git Contribution Table & Weekly Commits Chart
+```bash
+python -m src.git_contribution_report
 ```
 
 ### Run Automated Verification Tests

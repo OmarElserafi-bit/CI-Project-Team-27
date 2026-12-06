@@ -1,0 +1,6 @@
+classifier,member,val_top1_acc,val_macro_f1,test_top1_acc,test_macro_f1,trainable_params,total_params,training_time_sec,inference_ms_per_img,peak_gpu_memory_mb,gpu,notes,best_non_pretrained_val
+1A. Frozen Encoder + Linear Probe (d=256),Moaz,0.438462,0.422802,0.38,0.359825,2570,2193674,2.63,0.04652,8.32,NVIDIA GeForce RTX 4070 Laptop GPU,"Frozen ae_run3_latent256 (2,191,104 frozen + 2,570 head); probe_linear_100pct_trial2",
+1B. Frozen Encoder + 1-Hidden-Layer MLP Probe (d=256->256->10),Moaz,0.525385,0.520255,0.48,0.47109,68362,2259466,2.072,0.04713,10.25,NVIDIA GeForce RTX 4070 Laptop GPU,Frozen ae_run3_latent256 (100% labels only); probe_mlp_100pct_trial5,
+2. Fine-Tuned Encoder + MLP Head (End-to-End),Hazem,0.696154,0.695422,0.654,0.649938,2225290,2225290,251.543,0.27162,274.15,Quadro P1000,Init from ae_run3_latent256 + fresh random MLP head (trial 3),
+"3. Supervised Baseline (Same Encoder + MLP Head, Random Init)",Hazem,0.711538,0.710555,0.702,0.701179,2225290,2225290,249.873,0.19333,274.15,Quadro P1000,Same arch from random weights (trial 3),YES (Fig 5)
+4. Pretrained Reference Ceiling: ImageNet-1k ResNet-18 (input 224x224),Youssef,0.976154,0.976087,0.968,0.968063,11181642,11181642,327.246,0.74082,3276.42,NVIDIA GeForce RTX 3060,UPPER CEILING ONLY — VAL optimistic (seen in ImageNet-1k pretraining); compare on TEST only!,

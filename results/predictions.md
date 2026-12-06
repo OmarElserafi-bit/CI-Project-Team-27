@@ -31,6 +31,18 @@
 
 ---
 
+## Study 2b: Milestone 1 — Step 4C Pretrained Reference (`ResNet-18` Ceiling), 3-Seed Significance & Confusion Matrix Analysis (Tables 1.3, 1.4 & Figure 5)
+- **Author:** Youssef Khayrat *(Pretrained Reference Ceiling, Step-Budget Evaluation & Confusion Analysis — Step 4C)*
+- **Status:** Committed prior to executing `m1_c4_resnet18_*` trials and `TEST` confusion matrix analysis
+- **Predictions (Youssef Khayrat):**
+  1. **Pretrained ResNet-18 Ceiling vs. Scratch / AE Classifiers (`TEST` Only — Table 1.3):** Because `ResNet-18` (`11.18 M` parameters with residual skip connections) was pretrained on all `1.28 M` ILSVRC-2012 training images across `1,000` classes — which directly include our 10 classes' `TRAIN` (`11,700`) and `VAL` (`1,300`) images — its `VAL` scores are contaminated/optimistic and cannot be used for model comparison. Evaluated strictly as an upper reference ceiling on the unseen `500`-image `TEST` split under the exact same `2,730`-step budget and `64 × 64` augmentation rule, I expect fine-tuned `ResNet-18` to reach **82–93% `TEST` Top-1 Accuracy and Macro-F1** (roughly **+12 to +22 percentage points** above our 3-block scratch/fine-tuned `ConvEncoder` models at `~65–70%`).
+  2. **Input Resolution (`64 × 64` Direct vs. `224 × 224` Bilinear Upsampling Inside Forward):** Standard ImageNet `ResNet-18` uses a `7 × 7, stride=2` conv + `3 × 3, stride=2` MaxPool stem (total stride `32`), collapsing a `64 × 64` input down to a `2 × 2` final feature map before global average pooling, whereas bilinearly upsampling `64 × 64 → 224 × 224` preserves a `7 × 7` spatial grid aligned with the receptive fields of the pretrained `7 × 7` filters. I predict `224 × 224` upsampling with differential learning rates ($\text{lr}_{\text{backbone}} < \text{lr}_{\text{head}}$, e.g. `1e-4` vs `1e-3`) will outperform direct `64 × 64` input by **+5 to +12 percentage points**, at the cost of roughly `5–7×` higher training time and peak GPU memory.
+  3. **Expected Classifier Ranking on `TEST` (`100%` Labels):** `Pretrained ResNet-18 Ceiling` $\gg$ `Classifier 2 (Fine-Tuned Encoder)` $\approx$ `Classifier 3 (Supervised Baseline)` $>$ `Classifier 1B (MLP Probe)` $>$ `Classifier 1A (Linear Probe)`.
+  4. **Most-Confused Pair in Figure 5 (`TEST` Confusion Matrix of Best `VAL` Non-Pretrained Classifier):** Inspecting our Team T27 classes (`0: magpie`, `1: bustard`, `2: silky terrier`, `3: soft-coated wheaten terrier`, `4: bee`, `5: bell cote`, `6: flute`, `7: oscilloscope`, `8: soccer ball`, `9: ice cream`), I predict the single most confused class pair on `TEST` will be **`2: silky terrier` $\leftrightarrow$ `3: soft-coated wheaten terrier`**, because both are long-haired terrier dog breeds with very similar facial proportions, fur textures, and indoor/grass poses at `64 × 64` resolution (consistent with their high latent k-NN overlap in Step 3A). Secondary confusion may appear between the two bird classes (`0: magpie` vs `1: bustard`) or slender indoor objects (`6: flute` vs `7: oscilloscope`).
+  5. **What Would Change the Prediction:** If direct `64 × 64` matches `224 × 224`, it would mean `64 × 64` contains no high-frequency information recoverable by bilinear interpolation and `AdaptiveAvgPool2d(1, 1)` adapts cleanly to `2 × 2` grids within `2,730` steps.
+
+---
+
 ## Study 3: Milestone 2 — Advanced Classifiers & Optimisers (Tables 2.1 & 2.2)
 - **Authors:** *(To be completed and committed by Team T27 prior to Milestone 2)*
 - **Predictions:** *(Pending)*

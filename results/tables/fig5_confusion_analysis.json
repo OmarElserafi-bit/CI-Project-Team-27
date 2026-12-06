@@ -1,0 +1,912 @@
+{
+  "best_non_pretrained_classifier_by_val_macro_f1": "c3_supervised_baseline",
+  "val_macro_f1_scores": {
+    "c1a_linear_probe": 0.422802,
+    "c1b_mlp_probe": 0.520255,
+    "c2_finetuned": 0.695422,
+    "c3_supervised_baseline": 0.710555
+  },
+  "most_confused_pair_on_test": {
+    "class_a_idx": 2,
+    "class_a_name": "silky terrier",
+    "class_b_idx": 3,
+    "class_b_name": "soft-coated wheaten terrier",
+    "true_a_pred_b": 9,
+    "true_b_pred_a": 16,
+    "total_mutual_confusions": 25
+  },
+  "top_5_confused_pairs_best_classifier": [
+    {
+      "class_a_idx": 2,
+      "class_a_name": "silky terrier",
+      "class_b_idx": 3,
+      "class_b_name": "soft-coated wheaten terrier",
+      "true_a_pred_b": 9,
+      "true_b_pred_a": 16,
+      "total_mutual_confusions": 25
+    },
+    {
+      "class_a_idx": 0,
+      "class_a_name": "magpie",
+      "class_b_idx": 8,
+      "class_b_name": "soccer ball",
+      "true_a_pred_b": 6,
+      "true_b_pred_a": 6,
+      "total_mutual_confusions": 12
+    },
+    {
+      "class_a_idx": 6,
+      "class_a_name": "flute",
+      "class_b_idx": 8,
+      "class_b_name": "soccer ball",
+      "true_a_pred_b": 5,
+      "true_b_pred_a": 5,
+      "total_mutual_confusions": 10
+    },
+    {
+      "class_a_idx": 8,
+      "class_a_name": "soccer ball",
+      "class_b_idx": 9,
+      "class_b_name": "ice cream",
+      "true_a_pred_b": 6,
+      "true_b_pred_a": 2,
+      "total_mutual_confusions": 8
+    },
+    {
+      "class_a_idx": 6,
+      "class_a_name": "flute",
+      "class_b_idx": 9,
+      "class_b_name": "ice cream",
+      "true_a_pred_b": 5,
+      "true_b_pred_a": 2,
+      "total_mutual_confusions": 7
+    }
+  ],
+  "classifiers": {
+    "c1a_linear_probe": {
+      "display_name": "1A. Frozen Encoder + Linear Probe",
+      "test_top1_acc": 0.38,
+      "test_macro_f1": 0.359825,
+      "inference_ms_per_img": 0.41142,
+      "top_confused_pairs": [
+        {
+          "class_a_idx": 2,
+          "class_a_name": "silky terrier",
+          "class_b_idx": 9,
+          "class_b_name": "ice cream",
+          "true_a_pred_b": 8,
+          "true_b_pred_a": 9,
+          "total_mutual_confusions": 17
+        },
+        {
+          "class_a_idx": 2,
+          "class_a_name": "silky terrier",
+          "class_b_idx": 6,
+          "class_b_name": "flute",
+          "true_a_pred_b": 6,
+          "true_b_pred_a": 8,
+          "total_mutual_confusions": 14
+        },
+        {
+          "class_a_idx": 8,
+          "class_a_name": "soccer ball",
+          "class_b_idx": 9,
+          "class_b_name": "ice cream",
+          "true_a_pred_b": 9,
+          "true_b_pred_a": 4,
+          "total_mutual_confusions": 13
+        }
+      ],
+      "per_class_f1": {
+        "magpie": 0.3564,
+        "bustard": 0.569,
+        "silky terrier": 0.3137,
+        "soft-coated wheaten terrier": 0.1039,
+        "bee": 0.3404,
+        "bell cote": 0.623,
+        "flute": 0.3256,
+        "oscilloscope": 0.5,
+        "soccer ball": 0.1176,
+        "ice cream": 0.3486
+      },
+      "confusion_matrix": [
+        [
+          18,
+          8,
+          0,
+          3,
+          2,
+          8,
+          2,
+          5,
+          2,
+          2
+        ],
+        [
+          5,
+          33,
+          1,
+          2,
+          3,
+          2,
+          0,
+          3,
+          1,
+          0
+        ],
+        [
+          3,
+          5,
+          16,
+          3,
+          5,
+          1,
+          6,
+          2,
+          1,
+          8
+        ],
+        [
+          6,
+          4,
+          6,
+          4,
+          8,
+          4,
+          5,
+          2,
+          3,
+          8
+        ],
+        [
+          3,
+          4,
+          2,
+          1,
+          16,
+          2,
+          3,
+          1,
+          8,
+          10
+        ],
+        [
+          2,
+          1,
+          0,
+          1,
+          1,
+          38,
+          1,
+          3,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          8,
+          4,
+          4,
+          4,
+          14,
+          7,
+          5,
+          2
+        ],
+        [
+          4,
+          3,
+          6,
+          3,
+          1,
+          1,
+          1,
+          27,
+          4,
+          0
+        ],
+        [
+          9,
+          3,
+          4,
+          2,
+          2,
+          9,
+          0,
+          7,
+          5,
+          9
+        ],
+        [
+          0,
+          4,
+          9,
+          4,
+          2,
+          3,
+          4,
+          1,
+          4,
+          19
+        ]
+      ]
+    },
+    "c1b_mlp_probe": {
+      "display_name": "1B. Frozen Encoder + MLP Probe (1-hidden)",
+      "test_top1_acc": 0.48,
+      "test_macro_f1": 0.47109,
+      "inference_ms_per_img": 0.41165,
+      "top_confused_pairs": [
+        {
+          "class_a_idx": 3,
+          "class_a_name": "soft-coated wheaten terrier",
+          "class_b_idx": 9,
+          "class_b_name": "ice cream",
+          "true_a_pred_b": 6,
+          "true_b_pred_a": 8,
+          "total_mutual_confusions": 14
+        },
+        {
+          "class_a_idx": 2,
+          "class_a_name": "silky terrier",
+          "class_b_idx": 9,
+          "class_b_name": "ice cream",
+          "true_a_pred_b": 10,
+          "true_b_pred_a": 3,
+          "total_mutual_confusions": 13
+        },
+        {
+          "class_a_idx": 0,
+          "class_a_name": "magpie",
+          "class_b_idx": 1,
+          "class_b_name": "bustard",
+          "true_a_pred_b": 7,
+          "true_b_pred_a": 4,
+          "total_mutual_confusions": 11
+        }
+      ],
+      "per_class_f1": {
+        "magpie": 0.4444,
+        "bustard": 0.6476,
+        "silky terrier": 0.3111,
+        "soft-coated wheaten terrier": 0.28,
+        "bee": 0.5,
+        "bell cote": 0.6972,
+        "flute": 0.4466,
+        "oscilloscope": 0.6214,
+        "soccer ball": 0.2716,
+        "ice cream": 0.4909
+      },
+      "confusion_matrix": [
+        [
+          22,
+          7,
+          2,
+          1,
+          4,
+          3,
+          4,
+          4,
+          3,
+          0
+        ],
+        [
+          4,
+          34,
+          2,
+          3,
+          2,
+          3,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          5,
+          3,
+          14,
+          6,
+          3,
+          0,
+          5,
+          3,
+          1,
+          10
+        ],
+        [
+          3,
+          4,
+          4,
+          14,
+          7,
+          2,
+          6,
+          2,
+          2,
+          6
+        ],
+        [
+          4,
+          0,
+          1,
+          3,
+          25,
+          1,
+          5,
+          1,
+          5,
+          5
+        ],
+        [
+          2,
+          0,
+          0,
+          4,
+          0,
+          38,
+          3,
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          1,
+          6,
+          4,
+          3,
+          3,
+          23,
+          2,
+          2,
+          5
+        ],
+        [
+          1,
+          2,
+          6,
+          2,
+          1,
+          2,
+          1,
+          32,
+          3,
+          0
+        ],
+        [
+          6,
+          3,
+          2,
+          5,
+          4,
+          6,
+          1,
+          5,
+          11,
+          7
+        ],
+        [
+          1,
+          1,
+          3,
+          8,
+          1,
+          1,
+          5,
+          2,
+          1,
+          27
+        ]
+      ]
+    },
+    "c2_finetuned": {
+      "display_name": "2. Fine-Tuned Encoder + MLP Head",
+      "test_top1_acc": 0.654,
+      "test_macro_f1": 0.649938,
+      "inference_ms_per_img": 0.21977,
+      "top_confused_pairs": [
+        {
+          "class_a_idx": 2,
+          "class_a_name": "silky terrier",
+          "class_b_idx": 3,
+          "class_b_name": "soft-coated wheaten terrier",
+          "true_a_pred_b": 8,
+          "true_b_pred_a": 11,
+          "total_mutual_confusions": 19
+        },
+        {
+          "class_a_idx": 0,
+          "class_a_name": "magpie",
+          "class_b_idx": 8,
+          "class_b_name": "soccer ball",
+          "true_a_pred_b": 7,
+          "true_b_pred_a": 6,
+          "total_mutual_confusions": 13
+        },
+        {
+          "class_a_idx": 2,
+          "class_a_name": "silky terrier",
+          "class_b_idx": 9,
+          "class_b_name": "ice cream",
+          "true_a_pred_b": 5,
+          "true_b_pred_a": 4,
+          "total_mutual_confusions": 9
+        }
+      ],
+      "per_class_f1": {
+        "magpie": 0.6598,
+        "bustard": 0.7525,
+        "silky terrier": 0.5,
+        "soft-coated wheaten terrier": 0.4667,
+        "bee": 0.7885,
+        "bell cote": 0.7959,
+        "flute": 0.5524,
+        "oscilloscope": 0.7818,
+        "soccer ball": 0.5417,
+        "ice cream": 0.6602
+      },
+      "confusion_matrix": [
+        [
+          32,
+          3,
+          1,
+          1,
+          0,
+          2,
+          3,
+          1,
+          7,
+          0
+        ],
+        [
+          3,
+          38,
+          2,
+          1,
+          0,
+          0,
+          2,
+          1,
+          3,
+          0
+        ],
+        [
+          1,
+          5,
+          24,
+          8,
+          2,
+          0,
+          2,
+          2,
+          1,
+          5
+        ],
+        [
+          0,
+          1,
+          11,
+          21,
+          5,
+          1,
+          5,
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          0,
+          4,
+          1,
+          41,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          39,
+          4,
+          1,
+          4,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          2,
+          2,
+          2,
+          29,
+          6,
+          2,
+          5
+        ],
+        [
+          0,
+          2,
+          0,
+          1,
+          0,
+          1,
+          2,
+          43,
+          1,
+          0
+        ],
+        [
+          6,
+          2,
+          0,
+          1,
+          1,
+          2,
+          4,
+          3,
+          26,
+          5
+        ],
+        [
+          0,
+          0,
+          4,
+          4,
+          3,
+          0,
+          3,
+          2,
+          0,
+          34
+        ]
+      ]
+    },
+    "c3_supervised_baseline": {
+      "display_name": "3. Supervised Baseline (Random Init)",
+      "test_top1_acc": 0.702,
+      "test_macro_f1": 0.701179,
+      "inference_ms_per_img": 0.19228,
+      "top_confused_pairs": [
+        {
+          "class_a_idx": 2,
+          "class_a_name": "silky terrier",
+          "class_b_idx": 3,
+          "class_b_name": "soft-coated wheaten terrier",
+          "true_a_pred_b": 9,
+          "true_b_pred_a": 16,
+          "total_mutual_confusions": 25
+        },
+        {
+          "class_a_idx": 0,
+          "class_a_name": "magpie",
+          "class_b_idx": 8,
+          "class_b_name": "soccer ball",
+          "true_a_pred_b": 6,
+          "true_b_pred_a": 6,
+          "total_mutual_confusions": 12
+        },
+        {
+          "class_a_idx": 6,
+          "class_a_name": "flute",
+          "class_b_idx": 8,
+          "class_b_name": "soccer ball",
+          "true_a_pred_b": 5,
+          "true_b_pred_a": 5,
+          "total_mutual_confusions": 10
+        }
+      ],
+      "per_class_f1": {
+        "magpie": 0.6882,
+        "bustard": 0.7879,
+        "silky terrier": 0.5825,
+        "soft-coated wheaten terrier": 0.5263,
+        "bee": 0.8081,
+        "bell cote": 0.8687,
+        "flute": 0.6476,
+        "oscilloscope": 0.8738,
+        "soccer ball": 0.5306,
+        "ice cream": 0.6981
+      },
+      "confusion_matrix": [
+        [
+          32,
+          3,
+          1,
+          2,
+          1,
+          2,
+          2,
+          1,
+          6,
+          0
+        ],
+        [
+          2,
+          39,
+          0,
+          3,
+          1,
+          0,
+          2,
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          1,
+          30,
+          9,
+          1,
+          0,
+          1,
+          2,
+          1,
+          3
+        ],
+        [
+          0,
+          0,
+          16,
+          25,
+          2,
+          0,
+          5,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          3,
+          0,
+          40,
+          1,
+          1,
+          0,
+          1,
+          3
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          43,
+          2,
+          0,
+          4,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          1,
+          2,
+          34,
+          2,
+          5,
+          5
+        ],
+        [
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          45,
+          1,
+          0
+        ],
+        [
+          6,
+          2,
+          1,
+          1,
+          1,
+          1,
+          5,
+          1,
+          26,
+          6
+        ],
+        [
+          0,
+          0,
+          2,
+          4,
+          2,
+          0,
+          2,
+          1,
+          2,
+          37
+        ]
+      ]
+    },
+    "c4_resnet18_ceiling": {
+      "display_name": "4. Pretrained ResNet-18 Ceiling (224x224)",
+      "test_top1_acc": 0.968,
+      "test_macro_f1": 0.968063,
+      "inference_ms_per_img": 0.73997,
+      "top_confused_pairs": [
+        {
+          "class_a_idx": 3,
+          "class_a_name": "soft-coated wheaten terrier",
+          "class_b_idx": 9,
+          "class_b_name": "ice cream",
+          "true_a_pred_b": 0,
+          "true_b_pred_a": 2,
+          "total_mutual_confusions": 2
+        },
+        {
+          "class_a_idx": 5,
+          "class_a_name": "bell cote",
+          "class_b_idx": 6,
+          "class_b_name": "flute",
+          "true_a_pred_b": 0,
+          "true_b_pred_a": 2,
+          "total_mutual_confusions": 2
+        },
+        {
+          "class_a_idx": 6,
+          "class_a_name": "flute",
+          "class_b_idx": 8,
+          "class_b_name": "soccer ball",
+          "true_a_pred_b": 0,
+          "true_b_pred_a": 2,
+          "total_mutual_confusions": 2
+        }
+      ],
+      "per_class_f1": {
+        "magpie": 0.9703,
+        "bustard": 0.9592,
+        "silky terrier": 0.9703,
+        "soft-coated wheaten terrier": 0.9423,
+        "bee": 1.0,
+        "bell cote": 0.9804,
+        "flute": 0.94,
+        "oscilloscope": 0.9899,
+        "soccer ball": 0.9592,
+        "ice cream": 0.9691
+      },
+      "confusion_matrix": [
+        [
+          49,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          47,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          49,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          49,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          2,
+          47,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          49,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          2,
+          0,
+          47,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          1,
+          0,
+          0,
+          47
+        ]
+      ]
+    }
+  }
+}
