@@ -114,12 +114,12 @@ All autoencoder runs use the same per-pixel MSE reconstruction metric over `[0, 
 
 ## Milestone 1 Step 4 — Classification Results Summary (`Tables 1.3 & 1.4`)
 
-All image-trained classifiers share the exact same step budget (`max_steps = 2730`, `eval_every_steps = 91`, `patience = 8`, `batch_size = 128`), `64 × 64` image augmentation (`RandomHorizontalFlip` + `RandomCrop(64, padding=4)`), and `TRAIN`-only RGB normalization:
+All Milestone 1 classifiers (frozen-encoder probes and image-trained models) share the exact same step budget (`max_steps = 2730`, `eval_every_steps = 91`, `patience = 8`, `batch_size = 128`), and all image-trained classifiers share identical `64 × 64` image augmentation (`RandomHorizontalFlip` + `RandomCrop(64, padding=4)`) and `TRAIN`-only RGB normalization:
 
 | Classifier | 100% `VAL` Macro-F1 | 100% `TEST` Acc | 100% `TEST` Macro-F1 | 10% `TEST` Macro-F1 (`Mean ± SD`, 3 seeds) |
 | :--- | :---: | :---: | :---: | :---: |
-| **1A. Frozen Encoder + Linear Probe** *(Moaz)* | `0.4228` | `38.00%` | `0.3598` | `0.3102 ± 0.0072` |
-| **1B. Frozen Encoder + MLP Probe (1-hidden)** *(Moaz)* | `0.5203` | `48.00%` | `0.4711` | *(100% labels only)* |
+| **1A. Frozen Encoder + Linear Probe** *(Moaz)* | `0.4252` | `38.20%` | `0.3647` | `0.3151 ± 0.0149` |
+| **1B. Frozen Encoder + MLP Probe (1-hidden)** *(Moaz)* | `0.5094` | `45.60%` | `0.4556` | *(100% labels only)* |
 | **2. Fine-Tuned Encoder + MLP Head** *(Hazem)* | `0.6954` | `65.40%` | `0.6499` | `0.5102 ± 0.0354` |
 | **3. Supervised Baseline (Same Arch, Random Init)** *(Hazem)* | **`0.7106`** *(Fig 5)* | **`70.20%`** | **`0.7012`** | **`0.5647 ± 0.0188`** |
 | **4. Pretrained Reference Ceiling: ResNet-18 (`224×224`)** *(Youssef)* | `0.9761*` *(optimistic)* | **`96.80%`** | **`0.9681`** | *(Upper ceiling, `TEST` only)* |

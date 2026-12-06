@@ -330,8 +330,8 @@ def train_probe_by_steps(
     weight_decay: float,
     optimizer_name: str = "adamw",
     batch_size: int = 128,
-    max_steps: int = 3000,
-    eval_every_steps: int = 100,
+    max_steps: int = 2730,
+    eval_every_steps: int = 91,
     patience_evals: int = 8,
     seed: int = 42,
     device: torch.device | None = None,
@@ -493,8 +493,8 @@ def run_probe_study(
     milestone = str(config.get("milestone", "M1"))
     num_classes = int(config.get("num_classes", 10))
     batch_size = int(config.get("batch_size", 128))
-    max_steps = int(config.get("max_steps", 3000))
-    eval_every = int(config.get("eval_every_steps", 100))
+    max_steps = int(config.get("max_steps", 2730))
+    eval_every = int(config.get("eval_every_steps", 91))
     patience = int(config.get("patience_evals", 8))
     seed_100 = int(config.get("seed_100pct", 42))
     seeds_10 = [int(s) for s in config.get("seeds_10pct", [42, 123, 999])]
@@ -679,7 +679,7 @@ def run_probe_study(
             model_name=f"{probe_type.upper()}Probe(d={latent_dim}, frozen={meta['ae_run_id']})",
             val_metric_name="val_macro_f1",
             val_metric_value=best_result["val_macro_f1"],
-            cloud_url=f"https://github.com/OmarElserafi-bit/CI-Project-Team-27/blob/main/checkpoints/{ckpt_path.name}",
+            cloud_url="https://drive.google.com/drive/folders/1bIduFGOnEjwRDfdVUgmXjpDjmaidgx77",
             csv_path=checkpoints_csv,
         )
 
@@ -822,7 +822,7 @@ def run_probe_study(
             model_name=f"LINEARProbe_10pct(d={latent_dim}, seed={seed})",
             val_metric_name="val_macro_f1",
             val_metric_value=res["val_macro_f1"],
-            cloud_url=f"https://github.com/OmarElserafi-bit/CI-Project-Team-27/blob/main/checkpoints/{ckpt_path.name}",
+            cloud_url="https://drive.google.com/drive/folders/1bIduFGOnEjwRDfdVUgmXjpDjmaidgx77",
             csv_path=checkpoints_csv,
         )
 

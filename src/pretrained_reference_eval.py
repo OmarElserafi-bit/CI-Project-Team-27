@@ -555,6 +555,27 @@ def _evaluate_all_five_winners_on_test(
             "confusion_matrix": ev4["confusion_matrix"],
             "inference_ms_per_img": ev4["inference_ms_per_img"],
         }
+    else:
+        cached_fig5 = PROJECT_ROOT / "results" / "tables" / "fig5_confusion_analysis.json"
+        if cached_fig5.exists():
+            cached_c4 = json.loads(cached_fig5.read_text(encoding="utf-8")).get("classifiers", {}).get("c4_resnet18_ceiling")
+            if cached_c4 and "confusion_matrix" in cached_c4:
+                cm4 = np.asarray(cached_c4["confusion_matrix"], dtype=np.int64)
+                yt4, yp4 = [], []
+                for r_i in range(cm4.shape[0]):
+                    for c_j in range(cm4.shape[1]):
+                        cnt = int(cm4[r_i, c_j])
+                        if cnt > 0:
+                            yt4.extend([r_i] * cnt)
+                            yp4.extend([c_j] * cnt)
+                results["c4_resnet18_ceiling"] = {
+                    "display_name": cached_c4["display_name"],
+                    "y_true": np.asarray(yt4, dtype=np.int64),
+                    "y_pred": np.asarray(yp4, dtype=np.int64),
+                    "probs": None,
+                    "confusion_matrix": cm4,
+                    "inference_ms_per_img": cached_c4["inference_ms_per_img"],
+                }
 
     return results
 
@@ -609,7 +630,7 @@ def assemble_table_1_3(
             "notes": f"Frozen ae_run3_latent256 (2,191,104 frozen + 2,570 head); {lin['config'].get('selected_from_trial', '')}",
         },
         {
-            "classifier": "1B. Frozen Encoder + 1-Hidden-Layer MLP Probe (d=256->256->10)",
+            "classifier": f"1B. Frozen Encoder + 1-Hidden-Layer MLP Probe (d=256->{int(mlp['config'].get('hidden_dim', 256))}->10)",
             "member": mlp["member"],
             "val_top1_acc": mlp["metrics"]["val_top1_acc"],
             "val_macro_f1": mlp["metrics"]["val_macro_f1"],
