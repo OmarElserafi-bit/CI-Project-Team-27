@@ -51,8 +51,8 @@ class _TinyImageNet10CNN(nn.Module):
 
 def test_step_trainer_enforces_exact_step_budget_across_dataset_sizes(tmp_path: Path):
     """
-    Verify Slide 39 ('Count steps, not epochs'): a large dataset (120 images) and a
-    10% subset (12 images) both execute the exact same `max_steps = 10` weight updates.
+    Verify step-budget parity: a large dataset (120 images) and a 10% subset
+    (12 images) both execute the exact same `max_steps = 10` weight updates.
     """
     x_full = torch.rand(120, 3, 64, 64)
     y_full = torch.randint(0, 10, (120,))
@@ -110,7 +110,7 @@ def test_step_trainer_logs_failed_runs_to_json(tmp_path: Path):
 
 
 def test_3seed_statistical_gap_rule():
-    """Verify Slide 41: |Mean_A - Mean_B| > max(SD_A, SD_B) with sample SD (ddof=1)."""
+    """Verify 3-seed statistical spread rule: |Mean_A - Mean_B| > max(SD_A, SD_B) with sample SD (ddof=1)."""
     # Clear gap: Mean_A=0.56, SD_A=0.01 vs Mean_B=0.52, SD_B=0.01 -> gap 0.04 > 0.01
     real, stats = is_real_difference_3seeds([0.55, 0.56, 0.57], [0.51, 0.52, 0.53])
     assert real is True

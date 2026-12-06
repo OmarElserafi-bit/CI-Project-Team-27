@@ -4,16 +4,16 @@ Shared Step-Based Fair-Comparison Training Harness & Statistical Significance Ru
 
 Enforces the course's non-negotiable fair-comparison rules across all image-trained
 classifiers in Milestone 1 and Milestone 2:
-  1. Count STEPS (mini-batch gradient updates), NEVER epochs (Milestone 1 Slide 39):
+  1. Count STEPS (mini-batch gradient updates), NEVER epochs:
      100% TRAIN (11,700 images) and 10% TRAIN (1,170 images) receive the exact same
      maximum number of weight updates (`max_steps = 2730` at `batch_size = 128`).
-  2. Identical image augmentation & TRAIN-only channel normalization (Slide 40):
+  2. Identical image augmentation & TRAIN-only channel normalization:
      `RandomHorizontalFlip(p=0.5)` + `RandomCrop(64, padding=4, padding_mode="reflect")`
      fitted strictly on TRAIN RGB channel statistics (zero VAL/TEST leakage).
   3. Identical VAL Macro-F1 early stopping (`eval_every_steps = 91`, `patience = 8`).
   4. Auditable JSON run records (`results/runs/<run_id>.json`) written automatically
      for EVERY run — including failed or aborted runs (`status="failed"`).
-  5. 3-Seed Statistical Spread Rule at 10% labels (Slide 41):
+  5. 3-Seed Statistical Spread Rule at 10% labels:
      Model A is only declared better than Model B when `|Mean_A - Mean_B| > max(SD_A, SD_B)`
      using sample standard deviation (`ddof=1`).
 """
@@ -103,7 +103,7 @@ def evaluate_image_classifier(
     Evaluate an image classifier on VAL or TEST, measuring:
       - Cross-entropy loss
       - Top-1 Accuracy
-      - Unweighted Macro-F1 across all 10 classes (Slide 42)
+      - Unweighted Macro-F1 across all 10 classes
       - Per-image inference latency (`inference_ms_per_img`, CUDA-synchronized)
       - Optional `y_true`, `y_pred`, `probs`, and 10x10 `confusion_matrix`
     """
@@ -175,7 +175,7 @@ def is_real_difference_3seeds(
     scores_b: list[float] | np.ndarray,
 ) -> tuple[bool, dict[str, float | bool]]:
     """
-    Milestone 1 Slide 41 & Project Brief Page 4 Statistical Spread Rule:
+    Statistical Spread Rule at 10% labels:
     Only declare one model better than another at 10% labels if the absolute
     difference in 3-seed means strictly exceeds the larger of the two sample
     standard deviations (`|Mean_A - Mean_B| > max(SD_A, SD_B)`, `ddof=1`).

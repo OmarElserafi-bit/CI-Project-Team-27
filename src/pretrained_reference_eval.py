@@ -784,7 +784,7 @@ def assemble_table_1_4(
         w.writeheader()
         w.writerows(rows)
 
-    # Pairwise 3-seed significance rule checks (Slide 41)
+    # Pairwise 3-seed significance rule checks
     pairs = [
         ("c2_finetuned", "c1a_linear_probe", "2 (Fine-Tuned) vs 1A (Linear Probe)"),
         ("c3_supervised_baseline", "c2_finetuned", "3 (Supervised Baseline) vs 2 (Fine-Tuned)"),
@@ -885,11 +885,11 @@ def generate_figure_5_confusion_matrices(
     """
     Generate Milestone 1 Figure 5 deliverables:
       1. `fig5_confusion_matrix_best.png`: 10x10 TEST Confusion Matrix of the best
-         non-pretrained classifier chosen strictly by VAL Macro-F1 (Slide 43).
+         non-pretrained classifier chosen strictly by VAL Macro-F1.
       2. `fig5_most_confused_pair_examples.png`: Real 64x64 TEST images misclassified
          between the top confused class pair(s) with softmax probabilities.
       3. `fig5_all_classifiers_confusion_matrices.png`: Side-by-side TEST confusion
-         matrices across all 5 Milestone 1 classifiers (per TA lab recording).
+         matrices across all 5 Milestone 1 classifiers.
       4. `fig5_confusion_analysis.json`: Exact counts, per-class F1, and top confused pairs.
     """
     target_npz = npz_path if npz_path is not None else (PROJECT_ROOT / "data" / "imagenet10_64x64.npz")
@@ -1020,7 +1020,7 @@ def generate_figure_5_confusion_matrices(
     fig_ex.savefig(fig5_pair_path, dpi=200)
     plt.close(fig_ex)
 
-    # 3. Plot Figure 5C: All 5 Milestone 1 Classifiers Confusion Matrices (2x3 Grid, per TA recording)
+    # 3. Plot Figure 5C: All 5 Milestone 1 Classifiers Confusion Matrices (2x3 Grid)
     ordered_keys = [
         "c1a_linear_probe",
         "c1b_mlp_probe",

@@ -106,7 +106,7 @@ All autoencoder runs use the same per-pixel MSE reconstruction metric over `[0, 
 │   ├── test_mohammed_scripts.py     # Unit tests for Table 1.2 and latent traversal/interpolation scripts
 │   ├── test_classifiers_probes.py   # Unit tests for Step 4A frozen encoder Linear & MLP probes
 │   ├── test_hazem_pipeline.py       # Unit tests for Step 4B end-to-end classifiers & M2 VAE-GAN smoke test
-│   └── test_khairat_pipeline.py     # Unit tests for StepTrainer, 3-seed SD rule, ResNet-18, SHA-256 verifier & Git report
+│   └── test_eval_resnet18_pipeline.py # Unit tests for StepTrainer, 3-seed SD rule, ResNet-18, SHA-256 verifier & Git report
 └── requirements.txt
 ```
 
