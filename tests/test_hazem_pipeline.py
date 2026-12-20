@@ -18,9 +18,13 @@ from src.classifiers_end2end import (
     train_step_based,
 )
 from src.m2_vaegan import (
+    DCGANDiscriminator,
     PatchDiscriminator,
     evaluate_frozen_linear_probe,
+    find_nearest_train_images,
+    fit_gaussian,
     generate_prior_samples,
+    sample_from_gaussian,
     train_vaegan,
 )
 from src.utils import PROJECT_ROOT
@@ -148,3 +152,29 @@ def test_vaegan_and_probe_smoke(tmp_path: Path):
     dec = ConvDecoder(latent_dim=16, channels=(16, 32, 64))
     samples = generate_prior_samples(dec, latent_dim=16, num_samples=6, seed=42)
     assert samples.shape == (6, 64, 64, 3)
+
+
+def test_dcgan_discriminator_and_gaussian_helpers():
+    import numpy as np
+
+    disc = DCGANDiscriminator(base_channels=64, use_spectral_norm=True, use_batchnorm=False)
+    n_params = sum(p.numel() for p in disc.parameters())
+    assert 2_700_000 < n_params < 2_800_000  # ~2.76M scratch params
+
+    logits, feats = disc(torch.rand(4, 3, 64, 64))
+    assert logits.shape == (4, 1)
+    assert len(feats) == 3
+
+    rng = np.random.default_rng(42)
+    codes = rng.standard_normal((40, 16))
+    mean, cov = fit_gaussian(codes, cov_type="shrinkage")
+    assert mean.shape == (16,)
+    assert cov.shape == (16, 16)
+    drawn = sample_from_gaussian(mean, cov, num_samples=12, seed=42)
+    assert drawn.shape == (12, 16)
+
+    gen = rng.integers(0, 256, size=(4, 64, 64, 3), dtype=np.uint8)
+    tr = rng.integers(0, 256, size=(10, 64, 64, 3), dtype=np.uint8)
+    nn_res = find_nearest_train_images(gen, tr, num_query=3)
+    assert len(nn_res) == 3
+    assert all(0.0 <= r["pixel_rmse"] <= 1.0 for r in nn_res)
