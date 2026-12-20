@@ -1,0 +1,5 @@
+trial_id,run_id,optimizer,lr,weight_decay,momentum,dropout,scheduler,best_step,steps_completed,val_top1_acc,val_macro_f1,test_top1_acc,test_macro_f1,params_total,training_time_sec,inference_ms_per_img,peak_gpu_memory_mb,selected
+1,m2_resnet_trial1,adamw,0.001,0.0001,,0.0,cosine,2730,2730,0.836154,0.836653,0.856,0.854809,2797610,518.178,0.53326,1384.15,True
+2,m2_resnet_trial2,adamw,0.003,0.0001,,0.1,cosine,2730,2730,0.824615,0.825112,,,2797610,522.145,0.50782,1408.42,False
+3,m2_resnet_trial3,adamw,0.001,0.01,,0.2,cosine,2639,2730,0.82,0.819561,,,2797610,524.678,0.56698,1429.44,False
+4,m2_resnet_trial4,sgd_nesterov,0.05,0.0005,0.9,0.1,cosine,2730,2730,0.760769,0.760931,,,2797610,525.189,0.50988,1419.63,False

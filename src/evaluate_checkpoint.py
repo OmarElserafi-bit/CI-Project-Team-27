@@ -249,6 +249,33 @@ def evaluate_listed_checkpoint(
             "metrics": m_eval,
         }
 
+    # Case 3b: Milestone 2 Scratch SmallResNet64 Classifier
+    if "smallresnet64" in model_name.lower() or run_id.startswith("m2_resnet"):
+        from src.m2_resnet import SmallResNet64
+
+        cfg = blob.get("config", {})
+        model_m2 = SmallResNet64(
+            num_classes=int(cfg.get("num_classes", 10)),
+            channels=tuple(int(c) for c in cfg.get("channels", [32, 64, 128, 256])),
+            blocks_per_stage=tuple(int(b) for b in cfg.get("blocks_per_stage", [2, 2, 2, 2])),
+            dropout=float(cfg.get("dropout", 0.0)),
+        ).to(device)
+        model_m2.load_state_dict(blob["model_state_dict"])
+        mean, std = load_train_channel_stats(target_npz)
+        _, eval_tf = build_fair_image_transforms(mean, std)
+        ds = NPZImageDataset(target_npz, split=split, transform=eval_tf)
+        loader = DataLoader(ds, batch_size=128, shuffle=False, num_workers=0)
+        m_eval = evaluate_image_classifier(model_m2, loader, device=device)
+        return {
+            "checkpoint_id": row["checkpoint_id"],
+            "run_id": run_id,
+            "file": ckpt_path.name,
+            "sha256_verified": sha_ok,
+            "split": split,
+            "family": "m2_small_resnet64",
+            "metrics": m_eval,
+        }
+
     # Case 4: Step 4B End-to-End EncoderClassifier (Classifier 2 Fine-Tuned & Classifier 3 Random Init)
     cfg = blob.get("config", {})
     ae_ckpt = c_dir / "ae_run3_latent256_best.pt"

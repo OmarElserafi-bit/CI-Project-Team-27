@@ -45,13 +45,35 @@
 
 ---
 
-## Study 3: Milestone 2 — Advanced Classifiers & Optimisers (Tables 2.1 & 2.2)
-- **Authors:** *(To be completed and committed by Team T27 prior to Milestone 2 Step 1 & Step 2)*
-- **Predictions:** *(Pending)*
+## Study 3: Milestone 2 — Step 1: Three Advanced Classifiers from Scratch (Table 2.1)
+- **Authors:** Omar *(Residual Network — `SmallResNet64`)*; Moaz *(Efficient Network)* & Youssef *(Vision Transformer)* to append their model-specific notes prior to running.
+- **Status:** Committed by Omar prior to executing `m2_resnet_trial1` through `m2_resnet_trial4`
+- **Setup:** All three architectures adapted to `64×64` RGB, trained from **random initialization** (zero pretrained weights) at 100% labels under the Milestone 1 fair rules (`max_steps = 2730`, `batch_size = 128`, `eval_every_steps = 91`, `patience = 8` on `VAL` Macro-F1, `RandomHorizontalFlip + RandomCrop(64, pad=4)` + `TRAIN`-only normalization, `≤ 4` hyperparameter trials per model per Milestone 2 Autoencoder Slides).
+- **Predictions (Omar):**
+  1. **Expected Winner Across the 3 Families (`VAL` Macro-F1):** **Residual Network (`SmallResNet64`, ~2.8M params) > Efficient Network (MobileNet/EfficientNet) > Vision Transformer (Small ViT)**. With only `11,700` training images (`1,170`/class) at `64×64` and no pretraining, CNN inductive biases (locality + translation equivariance) plus residual skip connections (allowing clean gradient flow across 18 weight layers) should beat both a compact depthwise-separable network (slightly lower capacity) and a scratch ViT (which lacks convolutional inductive bias and tends to overfit or under-converge in `2,730` steps without large-scale pretraining).
+  2. **Improvement Over Milestone 1 Best Non-Pretrained (`71.15% VAL / 70.20% TEST`):** Because our M1 Supervised Baseline was a shallow 3-layer strided CNN without skip connections (`2.23M` params, mostly in the `8192 → 256` dense bottleneck), replacing it with an 18-layer `SmallResNet64` (`3×3` stem + 4 residual stages + global average pooling) should lift `VAL` and `TEST` Macro-F1 by roughly **+6 to +12 percentage points** (targeting **~77%–83% `VAL` Macro-F1**), while remaining below the ImageNet-1k pretrained `224×224` ResNet-18 ceiling (`96.80% TEST`).
+  3. **Across My 4 ResNet Trials:** `AdamW` with cosine annealing (`lr = 1e-3`, moderate weight decay `1e-2` and light dropout `0.1–0.2`) or `SGD + Nesterov` (`lr = 5e-2`) should achieve the highest `VAL` Macro-F1, whereas too high an `AdamW` learning rate (`3e-3`) may oscillate slightly late in training.
+  4. **What Would Change the Prediction:** If the Efficient Network beats ResNet, it would mean depthwise-separable blocks act as stronger structural regularization on 11,700 images; if the scratch ViT beats ResNet, it would mean global self-attention captures full-scene object context better than local `3×3` kernels even without pretraining.
 
 ---
 
-## Study 4: Milestone 2 — Discriminator / VAE-GAN & Representation Probe (Tables 2.3 & 2.4)
+## Study 4: Milestone 2 — Step 2: Five Optimisers on the Best Classifier (Table 2.2)
+- **Authors:** Omar *(SGD + Nesterov, AdamW, and Scratch AdamW Verification)* & Moaz *(RMSprop, Adam, NAdam)*
+- **Status:** Committed by Omar prior to executing the Step 2 optimiser sweep (`5 optimisers × 3 log-spaced learning rates + 2 extra seeds on overall best`)
+- **Predictions (Omar):**
+  1. **Final Quality (`VAL` Macro-F1):** **AdamW** and **SGD with Nesterov momentum** will finish near the top on `VAL` Macro-F1 (with **AdamW** slightly more consistent across learning rates and **SGD + Nesterov** competitive at its tuned high learning rate `~0.03–0.1`), followed closely by **NAdam** and **Adam**, with **RMSprop** slightly more sensitive to large learning rates.
+  2. **Convergence Speed (`steps to 90% of own best VAL accuracy`):** Adaptive optimisers (**NAdam**, **Adam**, **AdamW**) will reach 90% of their best `VAL` accuracy noticeably **faster** (fewer steps, roughly `700–1,300` steps) than **SGD + Nesterov** (roughly `1,400–2,100` steps), demonstrating the Slide 18 trade-off that the fastest optimiser is not always the one that finishes highest.
+  3. **Learning-Rate Sensitivity:** `SGD + Nesterov` will require ~30–100× larger learning rates (`0.01–0.1`) than adaptive methods (`1e-4–3e-3`), and all optimisers will degrade noticeably when their learning rate is pushed too high (oscillation/overshoot per Slide 16).
+  4. **Scratch `AdamW` Update Rule (Slide 19):** Our manual PyTorch implementation of decoupled weight decay + bias-corrected first/second moments will match `torch.optim.AdamW` step by step within floating-point rounding error (`max |Δw| < 1e-6` over 60 steps).
+
+---
+
+## Study 5–7: Milestone 2 — Generation, Discriminator & Synthetic Usefulness (Tables 2.3 & 2.4)
+- **Authors:** *(Mohammed [Step 3: Decoder Generation] and Youssef [Step 5: Synthetic Ratio 0 vs 1 at 10% Labels] pending; Hazem [Step 4: Discriminator] recorded below)*
+
+---
+
+## Study 6: Milestone 2 — Step 4: Discriminator / VAE-GAN & Representation Probe (Tables 2.3 & 2.4)
 - **Author:** Hazem Khairy
 - **Status:** Committed prior to executing `m2_vaegan_fail_nodamp`, `m2_vaegan_stable`, and `m2_table_2_3` / `m2_table_2_4`
 - **Setup:** Matching Team T27's Milestone 1 VAE baseline (`latent_dim = 64`, `channels = [32, 64, 128]`, `beta = 1.0`, `kl_warmup_epochs = 5`, `epochs = 30`, `batch_size = 128`, `seed = 42`). Scratch `DCGANDiscriminator` (`64->32->16->8->4`, `~2.76M` params, **no VGG/LPIPS** or any pretrained network in any loss). FID evaluated on **5,000 generated images vs `TRAIN`** via `torchvision` InceptionV3 + `scipy.linalg.sqrtm`.
