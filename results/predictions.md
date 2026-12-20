@@ -82,8 +82,17 @@
 
 ---
 
-## Study 5–7: Milestone 2 — Generation, Discriminator & Synthetic Usefulness (Tables 2.3 & 2.4)
-- **Authors:** *(Mohammed [Step 3: Decoder Generation] and Youssef [Step 5: Synthetic Ratio 0 vs 1 at 10% Labels] pending; Hazem [Step 4: Discriminator] recorded below)*
+## Study 5: Milestone 2 — Step 3: New Images from the Chosen Autoencoder (Table 2.3, autoencoder row)
+- **Author:** Mohammed
+- **Status:** Committed before the final run of `src/m2_generation.py` (chosen Run 3, `d = 256`, no new training; Gaussian fitted to `TRAIN` codes), after development testing of the script.
+- **Predictions:**
+  1. **`N(0, I)` samples:** the Run 3 codes have per-number means and spreads far from 0 and 1 (Slide 22), so decoding `z ~ N(0, I)` will give near-uniform grey/brown noise with no visible structure. FID against `TRAIN` will be very high (**above 300**).
+  2. **Gaussian fitted to `TRAIN` codes (global):** samples will be colourful, blurry blobs (pixel-MSE blur plus a Gaussian that ignores the true shape of the code cloud), not recognisable objects. FID will be clearly lower than the `N(0, I)` FID (a gap of at least **50 points**) but still high (**150–350**).
+  3. **Class-conditional samples** (one Gaussian per class; `d = 256` exceeds the ~128 limit for a full covariance with ~1,170 codes per class, so Ledoit–Wolf shrinkage is used): samples will carry colour and background cues only (blue sky for bell cote, green/ochre grass for bustard and magpie, dark/bright scenes for oscilloscope), not object shapes.
+  4. **Classifier agreement** (best classifier, requested class): above the 10 % chance level but low, roughly **15–40 %** overall. Best for distinctive-palette classes (`5: bell cote`, `7: oscilloscope`, `9: ice cream`); worst for the two terriers (`2` and `3`), which the classifier will confuse with each other, and for `0: magpie` / `1: bustard`.
+  5. **Copy check:** no generated image will be a copy. Pixel RMSE to the nearest `TRAIN` image will stay clearly above 0.05 (expected **0.10–0.25**), since the decoder only produces blurry blends.
+  6. **Reconstruction error and time:** `VAL` reconstruction MSE per pixel equals Run 3's `0.007792` (no new training, same checkpoint); the generation step itself takes minutes, not training hours.
+  7. **What would change this:** a much higher agreement (>60 %) would mean the class Gaussians carry real object information; an FID gap under 50 points would mean the fitted Gaussian barely helps over `N(0, I)`.
 
 ---
 
@@ -97,3 +106,8 @@
   3. **Classifier Agreement & Copy Check:** Because sharper high-frequency textures make objects easier to recognise, class-conditional samples from the stabilised VAE-GAN should achieve comparable or slightly higher Classifier Agreement than plain VAE samples, while nearest-`TRAIN` L2 distances should stay well above zero (no exact copying/memorisation).
   4. **Frozen Encoder Linear Probe (VAE vs VAE-GAN):** Using posterior mean `μ(x)` with zero sampling noise, I expect the frozen VAE-GAN encoder probe to land close to (within roughly `±5` percentage points of) the frozen plain VAE encoder probe — possibly slightly higher if discriminator feature matching retains semantic mid-level structure, or slightly lower if adversarial gradients pull capacity toward local texture realism.
   5. **What Would Change the Prediction:** If the stabilised VAE-GAN yields a *worse* FID-5000 than plain VAE, it would indicate that `lambda_adv` or `lr_d` still caused instability or checkerboard/high-frequency artifacts within the 30-epoch budget on `64×64` ImageNet-10.
+---
+
+## Study 7: Milestone 2 — Step 5: Synthetic Usefulness (Table 2.4)
+- **Author:** *(Youssef — to be filled before running Step 5)*
+- **Predictions:** *(Pending)*
