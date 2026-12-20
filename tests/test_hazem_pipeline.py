@@ -142,7 +142,7 @@ def test_vaegan_and_probe_smoke(tmp_path: Path):
         csv_path=tmp_path / "checkpoints.csv",
     )
     assert res["checkpoint_path"].exists()
-    assert (tmp_path / "figs" / "m2_smoke_vaegan_losses.png").exists()
+    assert (tmp_path / "figs" / "fig_m2_smoke_vaegan_losses.png").exists()
 
     enc = ConvEncoder(latent_dim=16, channels=(16, 32, 64), is_vae=True)
     probe_res = evaluate_frozen_linear_probe(enc, tr_loader, va_loader, va_loader, epochs=5)
