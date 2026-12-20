@@ -1,3 +1,3 @@
 model,val_recon_mse_0_1,fid_5000_vs_train,clf_agreement_m1_c3,clf_agreement_m1_resnet18,training_time_sec,params_kept,params_discriminator_discarded
-"Plain VAE (M1 ae_vae_bonus, d=64)",0.015256,220.572,0.2812,0.1682,63.715,1768195,
-"VAE-GAN (Scratch dcgan, m2_vaegan_stable, d=64)",0.021772,226.953,0.3016,0.1716,2209.924,1768195,2764737
+"Plain VAE (M1 ae_vae_bonus, d=64)",0.015256,219.075,0.2812,0.1682,63.715,1768195,
+"VAE-GAN (Scratch dcgan, m2_vaegan_stable, d=64)",0.021772,225.288,0.3016,0.1716,2209.924,1768195,2764737

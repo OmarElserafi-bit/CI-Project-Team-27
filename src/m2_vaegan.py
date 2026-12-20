@@ -477,7 +477,7 @@ def train_vaegan(
         run_status = "unstable_d_dominance"
 
     if fig_dir is not None or (PROJECT_ROOT / "results" / "figures").exists():
-        target_fig = (fig_dir if fig_dir is not None else (PROJECT_ROOT / "results" / "figures")) / f"m2_{run_id}_losses.png"
+        target_fig = (fig_dir if fig_dir is not None else (PROJECT_ROOT / "results" / "figures")) / f"fig_m2_{run_id}_losses.png"
         plot_vaegan_losses(history, target_fig, title=f"VAE-GAN Dynamics: {run_id}")
 
     metrics = {
@@ -1203,7 +1203,7 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
                 stable_hist=stable_res["history"],
                 stable_label=f"Stable VAE-GAN ({args.run_id})",
                 failed_runs=[("Unstabilised Failure (m2_vaegan_fail_nodamp)", fail_res["history"])],
-                out_path=PROJECT_ROOT / "results" / "figures" / "m2_fig7_vaegan_losses_and_failures.png",
+                out_path=PROJECT_ROOT / "results" / "figures" / "fig_m2_7_vaegan_losses_and_failures.png",
             )
 
     # Load best VAE-GAN encoder/decoder (discard discriminator after training)
@@ -1251,7 +1251,7 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
         gauss_64,
         "VAE-GAN: 64 Decoded N(0, I) Samples",
         "VAE-GAN: 64 Fitted-Gaussian Samples",
-        PROJECT_ROOT / "results" / "figures" / "m2_fig3_vaegan_prior_vs_gaussian.png",
+        PROJECT_ROOT / "results" / "figures" / "fig_m2_3_vaegan_prior_vs_gaussian.png",
     )
 
     # Figure 4: Class-conditional sample grids (every class) — Plain VAE vs VAE-GAN
@@ -1263,7 +1263,7 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
         vg_cls_imgs[:10 * spc_fid],
         class_names,
         samples_per_class=spc_fid,
-        out_path=PROJECT_ROOT / "results" / "figures" / "m2_fig4_class_samples_vae_vs_vaegan.png",
+        out_path=PROJECT_ROOT / "results" / "figures" / "fig_m2_4_class_samples_vae_vs_vaegan.png",
     )
 
     # Figure 5: Same VAL images rebuilt by Plain VAE vs VAE-GAN
@@ -1274,7 +1274,7 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
         val_ds,
         class_names,
         device,
-        out_path=PROJECT_ROOT / "results" / "figures" / "m2_fig5_val_rebuilds_vae_vs_vaegan.png",
+        out_path=PROJECT_ROOT / "results" / "figures" / "fig_m2_5_val_rebuilds_vae_vs_vaegan.png",
     )
 
     # Figure 6: Copy check (nearest TRAIN image by pixel RMSE in [0, 1])
@@ -1282,7 +1282,7 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
     nn_res = find_nearest_train_images(vg_cls_imgs[sample_idx_cc], train_imgs_uint8, num_query=8)
     plot_copy_check(
         nn_res,
-        out_path=PROJECT_ROOT / "results" / "figures" / "m2_fig6_vaegan_copy_check.png",
+        out_path=PROJECT_ROOT / "results" / "figures" / "fig_m2_6_vaegan_copy_check.png",
         title="Milestone 2 Figure 6 — VAE-GAN Copy Check (Generated vs Nearest TRAIN)",
     )
 
@@ -1292,20 +1292,18 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
     np.savez_compressed(syn_out, X_syn=syn_10_imgs, y_syn=syn_10_lbls, seed=args.seed, source_run_id=args.run_id)
     print(f"Saved 10%-label-only synthetic pool ({syn_10_imgs.shape}) to {syn_out}")
 
-    # FID on 5,000 generated images vs TRAIN (named library: torchvision InceptionV3 + scipy.linalg.sqrtm)
+    # FID on 5,000 generated images vs ALL TRAIN (11,700) using named library
     fid_vae = None
     fid_vg = None
     if args.compute_fid:
-        print(f"=== Computing FID-{args.fid_samples} vs TRAIN (torchvision InceptionV3 + scipy sqrtm) ===")
+        print(f"=== Computing FID-{args.fid_samples} vs all {len(train_imgs_uint8)} TRAIN (torchvision InceptionV3 + scipy sqrtm) ===")
         inc_net = _get_inception_feature_extractor(device)
-        rng = np.random.default_rng(args.seed)
-        real_sub_idx = rng.choice(len(train_imgs_uint8), size=min(args.fid_samples, len(train_imgs_uint8)), replace=False)
-        real_feats = _extract_inception_features(train_imgs_uint8[real_sub_idx], inc_net, device, batch_size=64)
+        real_feats = _extract_inception_features(train_imgs_uint8, inc_net, device, batch_size=64)
         vae_feats = _extract_inception_features(vae_cls_imgs, inc_net, device, batch_size=64)
         vg_feats = _extract_inception_features(vg_cls_imgs, inc_net, device, batch_size=64)
         fid_vae = round(compute_fid_from_features(real_feats, vae_feats), 3)
         fid_vg = round(compute_fid_from_features(real_feats, vg_feats), 3)
-        print(f"FID-{args.fid_samples}: Plain VAE = {fid_vae:.3f} | VAE-GAN = {fid_vg:.3f}")
+        print(f"FID-{args.fid_samples} (real=all {len(train_imgs_uint8)} TRAIN): Plain VAE = {fid_vae:.3f} | VAE-GAN = {fid_vg:.3f}")
 
     # Classifier Agreement (using M1 best non-pretrained C3 & M1 ResNet-18 ceiling as interim judges)
     stats_path = PROJECT_ROOT / "data" / "splits" / "dataset_stats.json"
@@ -1330,9 +1328,11 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
 
     table_2_3 = {
         "fid_samples": args.fid_samples,
+        "fid_real_set_size": int(len(train_imgs_uint8)),
         "fid_library": "torchvision.models.inception_v3 (DEFAULT pool3 2048-D) + scipy.linalg.sqrtm",
-        "fid_small_sample_note": "FID has positive finite-sample bias when N < 50k; both models are evaluated with identical N=5,000 generated images against identical TRAIN features.",
-        "agreement_note": "Evaluated with interim M1 classifiers (m1_c3_random_init_100pct_best & m1_c4_resnet18_100pct_best). Re-run agreement once M2 Step 1 best classifier is chosen.",
+        "fid_small_sample_note": "FID has positive finite-sample bias when N < 50k; both models are evaluated with identical N=5,000 generated images against ALL 11,700 TRAIN features.",
+        "base_model_rationale": "Milestone 2 Slide 3 explicitly states that for teams that built a VAE (ae_vae_bonus, d=64), posterior means mu serve as latent codes and Step 4 becomes a VAE-GAN.",
+        "agreement_note": "Evaluated with interim M1 classifiers (m1_c3_random_init_100pct_best & m1_c4_resnet18_100pct_best). Re-run agreement once M2 Step 1 best classifier is chosen and downloaded.",
         "copy_check_mean_pixel_rmse": round(float(np.mean([r["pixel_rmse"] for r in nn_res])), 4),
         "copy_check_min_pixel_rmse": round(float(np.min([r["pixel_rmse"] for r in nn_res])), 4),
         "models": [
