@@ -1,0 +1,14 @@
+{
+  "vae_baseline": {
+    "val_top1_acc": 0.378462,
+    "val_macro_f1": 0.368681,
+    "test_top1_acc": 0.342,
+    "test_macro_f1": 0.321847
+  },
+  "vae_gan": {
+    "val_top1_acc": 0.368462,
+    "val_macro_f1": 0.365338,
+    "test_top1_acc": 0.348,
+    "test_macro_f1": 0.340831
+  }
+}

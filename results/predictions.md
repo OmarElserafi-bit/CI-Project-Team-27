@@ -69,5 +69,17 @@
 ---
 
 ## Study 5–7: Milestone 2 — Generation, Discriminator & Synthetic Usefulness (Tables 2.3 & 2.4)
-- **Authors:** *(To be filled by Mohammed [Step 3: Decoder Generation], Hazem [Step 4: Discriminator], and Youssef [Step 5: Synthetic Ratio 0 vs 1 at 10% Labels] prior to running their respective studies)*
-- **Predictions:** *(Pending)*
+- **Authors:** *(Mohammed [Step 3: Decoder Generation] and Youssef [Step 5: Synthetic Ratio 0 vs 1 at 10% Labels] pending; Hazem [Step 4: Discriminator] recorded below)*
+
+---
+
+## Study 6: Milestone 2 — Step 4: Discriminator / VAE-GAN & Representation Probe (Tables 2.3 & 2.4)
+- **Author:** Hazem Khairy
+- **Status:** Committed prior to executing `m2_vaegan_fail_nodamp`, `m2_vaegan_stable`, and `m2_table_2_3` / `m2_table_2_4`
+- **Setup:** Matching Team T27's Milestone 1 VAE baseline (`latent_dim = 64`, `channels = [32, 64, 128]`, `beta = 1.0`, `kl_warmup_epochs = 5`, `epochs = 30`, `batch_size = 128`, `seed = 42`). Scratch `DCGANDiscriminator` (`64->32->16->8->4`, `~2.76M` params, **no VGG/LPIPS** or any pretrained network in any loss). FID evaluated on **5,000 generated images vs `TRAIN`** via `torchvision` InceptionV3 + `scipy.linalg.sqrtm`.
+- **Predictions (Hazem):**
+  1. **Unstabilised / Failed Run (`m2_vaegan_fail_nodamp` — no spectral norm, no label smoothing, `lr_d = 1e-3`, `lambda_adv = 1.0`, no feature matching):** I expect the discriminator to overpower the decoder within the first few epochs (`d_loss -> 0`, `P(real|real) -> 1`, `P(real|fake) -> 0`), causing adversarial loss to rise while providing vanishing/uninformative gradients and visibly degraded or noisy reconstructions and samples.
+  2. **Stabilised VAE-GAN (`m2_vaegan_stable` — spectral norm, one-sided label smoothing `0.9`, `lr_g = 2e-4`, `lr_d = 1e-4`, `lambda_pixel = 10.0`, `lambda_feat = 1.0`, `lambda_adv = 0.05`):** I expect `P(real)` for real and generated images to remain balanced (closer to `0.5` rather than saturating at `1.0` and `0.0`). Reconstructions should look **sharper / less washed out** than the plain VAE (`ae_vae_bonus`, `VAL MSE = 0.015256`), giving a **lower (better) FID-5000** than the plain VAE, at the cost of a **slightly higher pixel-wise `VAL` MSE** (pixel MSE rewards blurry averages).
+  3. **Classifier Agreement & Copy Check:** Because sharper high-frequency textures make objects easier to recognise, class-conditional samples from the stabilised VAE-GAN should achieve comparable or slightly higher Classifier Agreement than plain VAE samples, while nearest-`TRAIN` L2 distances should stay well above zero (no exact copying/memorisation).
+  4. **Frozen Encoder Linear Probe (VAE vs VAE-GAN):** Using posterior mean `μ(x)` with zero sampling noise, I expect the frozen VAE-GAN encoder probe to land close to (within roughly `±5` percentage points of) the frozen plain VAE encoder probe — possibly slightly higher if discriminator feature matching retains semantic mid-level structure, or slightly lower if adversarial gradients pull capacity toward local texture realism.
+  5. **What Would Change the Prediction:** If the stabilised VAE-GAN yields a *worse* FID-5000 than plain VAE, it would indicate that `lambda_adv` or `lr_d` still caused instability or checkerboard/high-frequency artifacts within the 30-epoch budget on `64×64` ImageNet-10.
