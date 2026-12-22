@@ -276,7 +276,43 @@ def evaluate_listed_checkpoint(
             "metrics": m_eval,
         }
 
-    # Case 3c: Milestone 2 Scratch SmallEfficientNet64 Classifier (Moaz)
+    # Case 3c: Milestone 2 Scratch SmallViT64 Classifier (Youssef)
+    if (
+        "smallvit64" in model_name.lower()
+        or run_id.startswith("m2_vit")
+        or run_id.startswith("m2_best_classifier_vit")
+    ):
+        from src.m2_vit import SmallViT64
+
+        cfg = blob.get("config", {})
+        model_vit = SmallViT64(
+            img_size=int(cfg.get("img_size", 64)),
+            patch_size=int(cfg.get("patch_size", 8)),
+            num_classes=int(cfg.get("num_classes", 10)),
+            embed_dim=int(cfg.get("embed_dim", 192)),
+            depth=int(cfg.get("depth", 6)),
+            num_heads=int(cfg.get("num_heads", 3)),
+            mlp_ratio=float(cfg.get("mlp_ratio", 4.0)),
+            dropout=float(cfg.get("dropout", 0.1)),
+            attn_dropout=float(cfg.get("attn_dropout", 0.0)),
+        ).to(device)
+        model_vit.load_state_dict(blob["model_state_dict"])
+        mean, std = load_train_channel_stats(target_npz)
+        _, eval_tf = build_fair_image_transforms(mean, std)
+        ds = NPZImageDataset(target_npz, split=split, transform=eval_tf)
+        loader = DataLoader(ds, batch_size=128, shuffle=False, num_workers=0)
+        m_eval = evaluate_image_classifier(model_vit, loader, device=device)
+        return {
+            "checkpoint_id": row["checkpoint_id"],
+            "run_id": run_id,
+            "file": ckpt_path.name,
+            "sha256_verified": sha_ok,
+            "split": split,
+            "family": "m2_small_vit64",
+            "metrics": m_eval,
+        }
+
+    # Case 3d: Milestone 2 Scratch SmallEfficientNet64 Classifier (Moaz)
     if (
         "smallefficientnet64" in model_name.lower()
         or run_id.startswith("m2_effnet")

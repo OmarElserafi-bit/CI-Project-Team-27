@@ -142,8 +142,8 @@ def compute_steps_to_90pct(history: list[dict[str, Any]]) -> int:
 def build_classifier_by_name(arch: str, dropout: float = 0.1, num_classes: int = 10) -> nn.Module:
     """
     Factory for the winning Step 1 classifier.
-    Supports Omar's `resnet` (`SmallResNet64`) and Moaz's `effnet` (`SmallEfficientNet64`);
-    Youssef (`vit`) can plug his winning class into this registry once merged.
+    Supports Omar's `resnet` (`SmallResNet64`), Moaz's `effnet` (`SmallEfficientNet64`),
+    and Youssef's `vit` (`SmallViT64`).
     """
     name = arch.lower()
     if name in {"resnet", "smallresnet64"}:
@@ -152,9 +152,13 @@ def build_classifier_by_name(arch: str, dropout: float = 0.1, num_classes: int =
         from src.m2_effnet import SmallEfficientNet64
 
         return SmallEfficientNet64(num_classes=num_classes, dropout=dropout)
+    if name in {"vit", "smallvit64"}:
+        from src.m2_vit import SmallViT64
+
+        return SmallViT64(num_classes=num_classes, dropout=dropout)
     raise NotImplementedError(
-        f"Architecture {arch!r} is not yet registered in build_classifier_by_name(). "
-        "Add Youssef's ViT factory branch here if it wins Step 1."
+        f"Architecture {arch!r} is not registered in build_classifier_by_name(). "
+        "Choose from 'resnet', 'effnet', or 'vit'."
     )
 
 
