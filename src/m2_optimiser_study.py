@@ -148,6 +148,10 @@ def build_classifier_by_name(arch: str, dropout: float = 0.1, num_classes: int =
     name = arch.lower()
     if name in {"resnet", "smallresnet64"}:
         return SmallResNet64(num_classes=num_classes, dropout=dropout)
+    if name in {"vit", "smallvit64"}:
+        from src.m2_vit import SmallViT64
+
+        return SmallViT64(num_classes=num_classes, dropout=dropout)
     raise NotImplementedError(
         f"Architecture {arch!r} is not yet registered in build_classifier_by_name(). "
         "Add Moaz's EfficientNet or Youssef's ViT factory branch here if it wins Step 1."
