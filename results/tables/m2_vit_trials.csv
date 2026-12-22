@@ -1,0 +1,5 @@
+trial_id,run_id,optimizer,lr,weight_decay,dropout,attn_dropout,warmup_steps,scheduler,best_step,steps_completed,val_top1_acc,val_macro_f1,test_top1_acc,test_macro_f1,params_total,training_time_sec,inference_ms_per_img,peak_gpu_memory_mb,selected
+1,m2_vit_trial1,adamw,0.001,0.05,0.1,0.0,200,warmup_cosine,2457,2730,0.690769,0.691758,,,2721226,177.965,0.28163,781.9,False
+2,m2_vit_trial2,adamw,0.0005,0.05,0.1,0.0,200,warmup_cosine,2730,2730,0.712308,0.712866,0.684,0.683549,2721226,178.587,0.29717,802.68,True
+3,m2_vit_trial3,adamw,0.0015,0.05,0.15,0.05,273,warmup_cosine,2639,2730,0.673077,0.674903,,,2721226,182.536,0.27987,859.86,False
+4,m2_vit_trial4,adamw,0.001,0.1,0.2,0.05,200,warmup_cosine,2184,2730,0.676154,0.680048,,,2721226,179.841,0.28335,870.25,False

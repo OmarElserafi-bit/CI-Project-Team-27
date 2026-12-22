@@ -1,0 +1,67 @@
+{
+  "member": "Youssef",
+  "milestone": "M2",
+  "architecture": "SmallViT64",
+  "img_size": 64,
+  "patch_size": 8,
+  "num_classes": 10,
+  "embed_dim": 192,
+  "depth": 6,
+  "num_heads": 3,
+  "mlp_ratio": 4.0,
+  "batch_size": 128,
+  "max_steps": 2730,
+  "eval_every_steps": 91,
+  "patience_evals": 8,
+  "seed": 42,
+  "trials": [
+    {
+      "trial_id": 1,
+      "run_id": "m2_vit_trial1",
+      "optimizer": "adamw",
+      "lr": 0.001,
+      "weight_decay": 0.05,
+      "dropout": 0.1,
+      "attn_dropout": 0.0,
+      "warmup_steps": 200,
+      "scheduler": "warmup_cosine",
+      "note": "Baseline AdamW (lr=1e-3, wd=0.05, drop=0.1, warmup=200)"
+    },
+    {
+      "trial_id": 2,
+      "run_id": "m2_vit_trial2",
+      "optimizer": "adamw",
+      "lr": 0.0005,
+      "weight_decay": 0.05,
+      "dropout": 0.1,
+      "attn_dropout": 0.0,
+      "warmup_steps": 200,
+      "scheduler": "warmup_cosine",
+      "note": "Lower LR AdamW (lr=5e-4, wd=0.05, drop=0.1, warmup=200)"
+    },
+    {
+      "trial_id": 3,
+      "run_id": "m2_vit_trial3",
+      "optimizer": "adamw",
+      "lr": 0.0015,
+      "weight_decay": 0.05,
+      "dropout": 0.15,
+      "attn_dropout": 0.05,
+      "warmup_steps": 273,
+      "scheduler": "warmup_cosine",
+      "note": "Higher LR + 10% warmup AdamW (lr=1.5e-3, wd=0.05, drop=0.15)"
+    },
+    {
+      "trial_id": 4,
+      "run_id": "m2_vit_trial4",
+      "optimizer": "adamw",
+      "lr": 0.001,
+      "weight_decay": 0.1,
+      "dropout": 0.2,
+      "attn_dropout": 0.05,
+      "warmup_steps": 200,
+      "scheduler": "warmup_cosine",
+      "note": "Stronger regularization AdamW (lr=1e-3, wd=0.1, drop=0.2)"
+    }
+  ]
+}
