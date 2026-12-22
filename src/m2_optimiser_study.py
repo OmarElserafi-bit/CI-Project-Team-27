@@ -251,16 +251,32 @@ def run_optimiser_sweep(
                 cloud_url=TEAM_DRIVE_URL,
             )
 
-            print(f"\n[Optimiser Sweep] Running {run_id} ({spec['display_name']}, lr={lr}) ...")
-            res = trainer.fit(
-                model=model,
-                train_loader=train_loader,
-                val_loader=val_loader,
-                optimizer=optimizer,
-                scheduler=scheduler,
-                test_loader=None,
-                device=device,
-            )
+            print(f"\n[Optimiser Sweep] Running {run_id} ({spec['display_name']}, lr={lr}) ...", flush=True)
+            try:
+                res = trainer.fit(
+                    model=model,
+                    train_loader=train_loader,
+                    val_loader=val_loader,
+                    optimizer=optimizer,
+                    scheduler=scheduler,
+                    test_loader=None,
+                    device=device,
+                )
+            except FloatingPointError as exc:
+                print(f"  -> {run_id} FAILED ({exc}); continuing remaining runs.", flush=True)
+                summaries.append(
+                    {
+                        "run_id": run_id,
+                        "optimizer": opt_key,
+                        "display_name": spec["display_name"],
+                        "lr": lr,
+                        "seed": seed,
+                        "status": "failed",
+                        "error": str(exc),
+                    }
+                )
+                continue
+
             steps_90 = compute_steps_to_90pct(res["history"])
             # Update saved JSON record with steps_to_90pct for Table 2.2 automation
             run_json_path = r_dir / f"{run_id}.json"
@@ -272,7 +288,8 @@ def run_optimiser_sweep(
             m = res["metrics"]
             print(
                 f"  -> {run_id}: VAL Acc={m['val_top1_acc']*100:.2f}% | "
-                f"VAL F1={m['val_macro_f1']:.4f} | steps_to_90%={steps_90} | time={res['training_time_sec']:.1f}s"
+                f"VAL F1={m['val_macro_f1']:.4f} | steps_to_90%={steps_90} | time={res['training_time_sec']:.1f}s",
+                flush=True,
             )
             summaries.append(
                 {
