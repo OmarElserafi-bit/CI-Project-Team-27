@@ -178,3 +178,40 @@ def test_dcgan_discriminator_and_gaussian_helpers():
     nn_res = find_nearest_train_images(gen, tr, num_query=3)
     assert len(nn_res) == 3
     assert all(0.0 <= r["pixel_rmse"] <= 1.0 for r in nn_res)
+
+
+def test_deterministic_aegan_smoke(tmp_path: Path):
+    tr_loader, va_loader = _make_synthetic_loaders()
+    cfg = {
+        "model_type": "aegan_run3_scratch",
+        "is_vae": False,
+        "disc_type": "dcgan",
+        "latent_dim": 32,
+        "channels": [16, 32, 64],
+        "epochs": 2,
+        "batch_size": 8,
+        "lr_g": 2e-4,
+        "lr_d": 1e-4,
+        "beta": 0.0,
+        "kl_warmup_epochs": 0,
+        "lambda_pixel": 10.0,
+        "lambda_feat": 1.0,
+        "lambda_adv": 0.05,
+        "seed": 42,
+    }
+    res = train_vaegan(
+        train_loader=tr_loader,
+        val_loader=va_loader,
+        run_id="smoke_aegan",
+        config=cfg,
+        ckpt_dir=tmp_path / "ckpts",
+        runs_dir=tmp_path / "runs",
+        fig_dir=tmp_path / "figs",
+        register_ckpt=True,
+        csv_path=tmp_path / "checkpoints.csv",
+    )
+    assert res["checkpoint_path"].exists()
+    rec = json.loads((tmp_path / "runs" / "smoke_aegan.json").read_text(encoding="utf-8"))
+    assert rec["config"]["is_vae"] is False
+    assert rec["config"]["beta"] == 0.0
+    assert (tmp_path / "figs" / "fig_m2_smoke_aegan_losses.png").exists()

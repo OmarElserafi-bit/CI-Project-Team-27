@@ -1,7 +1,7 @@
 {
   "fid_samples": 5000,
   "fid_real_set_size": 11700,
-  "fid_library": "torchvision.models.inception_v3 (DEFAULT pool3 2048-D) + scipy.linalg.sqrtm",
+  "fid_library": "torchmetrics.image.fid.FrechetInceptionDistance(feature=2048, normalize=False) [torch-fidelity]",
   "fid_small_sample_note": "FID has positive finite-sample bias when N < 50k; both models are evaluated with identical N=5,000 generated images against ALL 11,700 TRAIN features.",
   "base_model_rationale": "Milestone 2 Slide 3 explicitly states that for teams that built a VAE (ae_vae_bonus, d=64), posterior means mu serve as latent codes and Step 4 becomes a VAE-GAN.",
   "agreement_note": "Evaluated with interim M1 classifiers (m1_c3_random_init_100pct_best & m1_c4_resnet18_100pct_best). Re-run agreement once M2 Step 1 best classifier is chosen and downloaded.",
@@ -11,7 +11,7 @@
     {
       "model": "Plain VAE (M1 ae_vae_bonus, d=64)",
       "val_recon_mse_0_1": 0.015256,
-      "fid_5000_vs_train": 219.075,
+      "fid_5000_vs_train": 287.612,
       "clf_agreement_m1_c3": 0.2812,
       "clf_agreement_m1_resnet18": 0.1682,
       "training_time_sec": 63.715,
@@ -20,7 +20,7 @@
     {
       "model": "VAE-GAN (Scratch dcgan, m2_vaegan_stable, d=64)",
       "val_recon_mse_0_1": 0.021772,
-      "fid_5000_vs_train": 225.288,
+      "fid_5000_vs_train": 274.125,
       "clf_agreement_m1_c3": 0.3016,
       "clf_agreement_m1_resnet18": 0.1716,
       "training_time_sec": 2209.924,

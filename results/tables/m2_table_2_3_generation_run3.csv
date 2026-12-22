@@ -1,0 +1,3 @@
+model,val_recon_mse_0_1,fid_5000_vs_train,clf_agreement_m1_c3,clf_agreement_m1_resnet18,training_time_sec,params_kept,params_discriminator_discarded
+"Chosen AE (M1 ae_run3_latent256, d=256)",0.007792,230.859,0.303,0.1314,70.371,4389763,
+"AE-GAN (Scratch dcgan, m2_aegan_run3_d256, d=256)",0.012278,255.156,0.337,0.1672,2259.545,4389763,2764737
