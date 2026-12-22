@@ -1,0 +1,31 @@
+{
+  "fid_samples": 5000,
+  "fid_real_set_size": 11700,
+  "fid_library": "torchmetrics.image.fid.FrechetInceptionDistance(feature=2048, normalize=False) [torch-fidelity]",
+  "fid_small_sample_note": "FID has positive finite-sample bias when N < 50k; both models are evaluated with identical N=5,000 generated images against ALL 11,700 TRAIN features.",
+  "base_model_rationale": "Direct comparison against Team T27's chosen M1 autoencoder (ae_run3_latent256, d=256, deterministic).",
+  "agreement_note": "Evaluated with interim M1 classifiers (m1_c3_random_init_100pct_best & m1_c4_resnet18_100pct_best). Re-run agreement once M2 Step 1 best classifier is chosen and downloaded.",
+  "copy_check_mean_pixel_rmse": 0.2164,
+  "copy_check_min_pixel_rmse": 0.1629,
+  "models": [
+    {
+      "model": "Chosen AE (M1 ae_run3_latent256, d=256)",
+      "val_recon_mse_0_1": 0.007792,
+      "fid_5000_vs_train": 230.859,
+      "clf_agreement_m1_c3": 0.303,
+      "clf_agreement_m1_resnet18": 0.1314,
+      "training_time_sec": 70.371,
+      "params_kept": 4389763
+    },
+    {
+      "model": "AE-GAN (Scratch dcgan, m2_aegan_run3_d256, d=256)",
+      "val_recon_mse_0_1": 0.012278,
+      "fid_5000_vs_train": 255.156,
+      "clf_agreement_m1_c3": 0.337,
+      "clf_agreement_m1_resnet18": 0.1672,
+      "training_time_sec": 2259.545,
+      "params_kept": 4389763,
+      "params_discriminator_discarded": 2764737
+    }
+  ]
+}

@@ -199,12 +199,13 @@ def train_vaegan(
     set_seed(int(config.get("seed", 42)))
 
     latent_dim = int(config.get("latent_dim", 64))
+    is_vae = bool(config.get("is_vae", True))
     channels = tuple(config.get("channels", (32, 64, 128)))
     epochs = int(config.get("epochs", 30))
     lr_g = float(config.get("lr_g", 2e-4))
     lr_d = float(config.get("lr_d", 1e-4))
     betas = tuple(config.get("adam_betas", [0.5, 0.999]))
-    beta = float(config.get("beta", 1.0))
+    beta = float(config.get("beta", 1.0)) if is_vae else 0.0
     kl_warmup_epochs = int(config.get("kl_warmup_epochs", 5))
     lambda_pixel = float(config.get("lambda_pixel", 10.0))
     lambda_feat = float(config.get("lambda_feat", 1.0))
@@ -213,9 +214,9 @@ def train_vaegan(
     real_label_val = float(config.get("real_label_smooth", 0.9))
     d_steps_per_g = max(1, int(config.get("d_steps_per_g", 1)))
 
-    # Optionally warm-start from existing VAE weights (if explicitly requested)
+    # Optionally warm-start from existing AE/VAE weights (if explicitly requested)
     init_vae_ckpt = config.get("init_vae_ckpt")
-    encoder = ConvEncoder(latent_dim=latent_dim, channels=channels, is_vae=True).to(device)
+    encoder = ConvEncoder(latent_dim=latent_dim, channels=channels, is_vae=is_vae).to(device)
     decoder = ConvDecoder(latent_dim=latent_dim, channels=channels).to(device)
     if init_vae_ckpt and Path(init_vae_ckpt).exists():
         v_ckpt = torch.load(str(init_vae_ckpt), map_location=device, weights_only=False)
@@ -281,10 +282,13 @@ def train_vaegan(
             x = x.to(device, non_blocking=True)
             bs = x.size(0)
 
-            # Encode & decode (reparameterised latent sample)
+            # Encode & decode (reparameterised when is_vae=True, deterministic when is_vae=False)
             mu, logvar = encoder.encode(x)
-            std = torch.exp(0.5 * logvar)
-            z = mu + std * torch.randn_like(std)
+            if is_vae and logvar is not None:
+                std = torch.exp(0.5 * logvar)
+                z = mu + std * torch.randn_like(std)
+            else:
+                z = mu
             x_hat = decoder(z)
             z_prior = torch.randn(bs, latent_dim, device=device)
             x_prior = decoder(z_prior)
@@ -324,7 +328,7 @@ def train_vaegan(
 
             l_pixel = pixel_loss_fn(x_hat, x)
             l_feat = feature_matching_loss(real_feats, rec_feats) if lambda_feat > 0.0 else torch.tensor(0.0, device=device)
-            l_kl = kl_divergence_per_pixel(mu, logvar)
+            l_kl = kl_divergence_per_pixel(mu, logvar) if (is_vae and logvar is not None) else torch.tensor(0.0, device=device)
             l_adv = 0.5 * (
                 bce(d_rec_logits_g, torch.ones_like(d_rec_logits_g))
                 + bce(d_prior_logits_g, torch.ones_like(d_prior_logits_g))
@@ -525,6 +529,7 @@ def train_vaegan(
         runs_dir=runs_dir,
     )
 
+    model_family = "VAE-GAN" if is_vae else "AE-GAN"
     if register_ckpt and best_ckpt_path.exists():
         register_checkpoint(
             checkpoint_path=best_ckpt_path,
@@ -532,7 +537,7 @@ def train_vaegan(
             run_id=run_id,
             member="Hazem",
             milestone="M2",
-            model_name=f"VAE-GAN({config.get('disc_type', 'dcgan')}, d={latent_dim})",
+            model_name=f"{model_family}({config.get('disc_type', 'dcgan')}, d={latent_dim})",
             val_metric_name="val_recon_mse",
             val_metric_value=best_val_mse,
             csv_path=csv_path,
@@ -724,6 +729,29 @@ def compute_fid_from_features(real_feats: np.ndarray, fake_feats: np.ndarray) ->
         covmean = covmean.real
     fid = float(diff @ diff + np.trace(sigma1 + sigma2 - 2.0 * covmean))
     return max(0.0, fid)
+
+
+@torch.no_grad()
+def compute_fid_torchmetrics(
+    real_imgs_uint8: np.ndarray,
+    fake_imgs_uint8: np.ndarray,
+    device: torch.device,
+    batch_size: int = 128,
+) -> float:
+    """
+    Compute FID using torchmetrics FrechetInceptionDistance(feature=2048, normalize=False)
+    on uint8 (N, 64, 64, 3) images. Matches Mohammed's Step 3 FID library.
+    """
+    from torchmetrics.image.fid import FrechetInceptionDistance
+
+    fid_metric = FrechetInceptionDistance(feature=2048, normalize=False).to(device)
+    for i in range(0, len(real_imgs_uint8), batch_size):
+        batch = torch.from_numpy(real_imgs_uint8[i:i + batch_size]).permute(0, 3, 1, 2).to(device)
+        fid_metric.update(batch, real=True)
+    for i in range(0, len(fake_imgs_uint8), batch_size):
+        batch = torch.from_numpy(fake_imgs_uint8[i:i + batch_size]).permute(0, 3, 1, 2).to(device)
+        fid_metric.update(batch, real=False)
+    return float(fid_metric.compute().item())
 
 
 def find_nearest_train_images(
@@ -1126,6 +1154,14 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
     val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, num_workers=0)
     test_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False, num_workers=0)
 
+    is_vae = bool(getattr(args, "is_vae", True))
+    model_family = "VAE-GAN" if is_vae else "AE-GAN"
+    base_label = f"Plain VAE (M1 ae_vae_bonus, d={args.latent_dim})" if is_vae else f"Chosen AE (M1 ae_run3_latent256, d={args.latent_dim})"
+    fig_tag = "vaegan" if is_vae else "aegan_run3"
+    base_tag = "vae" if is_vae else "ae_run3"
+    base_run_stem = args.vae_ckpt.stem.replace("_best", "")
+    table_suffix = "" if is_vae else "_run3"
+
     # 1. Failed / Unstabilised Run (documents early discriminator dominance + loss curve)
     fail_res = None
     if args.eval_only:
@@ -1139,11 +1175,13 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
             "metrics": stable_run_rec["metrics"],
             "history": stable_run_rec.get("history", []),
         }
-        print(f"=== Eval-Only Mode: Loaded {stable_ckpt_path} ===")
+        print(f"=== Eval-Only Mode ({model_family}, d={args.latent_dim}): Loaded {stable_ckpt_path} ===")
     else:
         if args.run_failure_study:
+            fail_id = "m2_vaegan_fail_nodamp" if is_vae else f"{args.run_id}_fail_nodamp"
             fail_cfg = {
-                "model_type": "vaegan_scratch_unstabilised",
+                "model_type": f"{fig_tag}_scratch_unstabilised",
+                "is_vae": is_vae,
                 "disc_type": "dcgan",
                 "disc_base_channels": 64,
                 "disc_batchnorm": False,
@@ -1160,18 +1198,19 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
                 "lambda_pixel": 1.0,
                 "lambda_feat": 0.0,
                 "lambda_adv": 1.0,
-                "beta": 1.0,
-                "kl_warmup_epochs": 5,
+                "beta": 1.0 if is_vae else 0.0,
+                "kl_warmup_epochs": 5 if is_vae else 0,
                 "d_steps_per_g": 2,
                 "seed": args.seed,
                 "verbose": True,
             }
-            print(f"=== Running Unstabilised Failure Baseline ({args.fail_epochs} epochs) ===")
-            fail_res = train_vaegan(train_loader, val_loader, "m2_vaegan_fail_nodamp", fail_cfg, register_ckpt=False)
+            print(f"=== Running Unstabilised Failure Baseline ({fail_id}, {args.fail_epochs} epochs) ===")
+            fail_res = train_vaegan(train_loader, val_loader, fail_id, fail_cfg, register_ckpt=False)
 
-        # 2. Stabilised VAE-GAN Run (spectral norm + label smoothing + feature matching + TTUR)
+        # 2. Stabilised AE-GAN / VAE-GAN Run (spectral norm + label smoothing + feature matching + TTUR)
         stable_cfg = {
-            "model_type": "vaegan_scratch_stable",
+            "model_type": f"{fig_tag}_scratch_stable",
+            "is_vae": is_vae,
             "disc_type": args.disc_type,
             "disc_base_channels": 64,
             "disc_batchnorm": False,
@@ -1188,41 +1227,42 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
             "lambda_pixel": 10.0,
             "lambda_feat": 1.0,
             "lambda_adv": 0.05,
-            "beta": 1.0,
-            "kl_warmup_epochs": 5,
+            "beta": 1.0 if is_vae else 0.0,
+            "kl_warmup_epochs": 5 if is_vae else 0,
             "d_steps_per_g": 1,
             "seed": args.seed,
             "verbose": True,
         }
-        print(f"=== Running Stabilised VAE-GAN ({args.epochs} epochs) ===")
+        print(f"=== Running Stabilised {model_family} ({args.run_id}, d={args.latent_dim}, {args.epochs} epochs) ===")
         stable_res = train_vaegan(train_loader, val_loader, args.run_id, stable_cfg, register_ckpt=True)
 
         # Figure 7: Stable vs Failed loss & P(real) curves
         if fail_res is not None:
             plot_fig7_stable_vs_failed(
                 stable_hist=stable_res["history"],
-                stable_label=f"Stable VAE-GAN ({args.run_id})",
-                failed_runs=[("Unstabilised Failure (m2_vaegan_fail_nodamp)", fail_res["history"])],
-                out_path=PROJECT_ROOT / "results" / "figures" / "fig_m2_7_vaegan_losses_and_failures.png",
+                stable_label=f"Stable {model_family} ({args.run_id})",
+                failed_runs=[(f"Unstabilised Failure ({fail_res['run_id']})", fail_res["history"])],
+                out_path=PROJECT_ROOT / "results" / "figures" / f"fig_m2_7_{fig_tag}_losses_and_failures.png",
             )
 
-    # Load best VAE-GAN encoder/decoder (discard discriminator after training)
+    # Load best encoder/decoder (discard discriminator after training)
     vg_ckpt = torch.load(str(stable_res["checkpoint_path"]), map_location=device, weights_only=False)
-    vg_enc = ConvEncoder(latent_dim=args.latent_dim, channels=(32, 64, 128), is_vae=True).to(device)
+    vg_enc = ConvEncoder(latent_dim=args.latent_dim, channels=(32, 64, 128), is_vae=is_vae).to(device)
     vg_dec = ConvDecoder(latent_dim=args.latent_dim, channels=(32, 64, 128)).to(device)
     vg_enc.load_state_dict(vg_ckpt["encoder_state_dict"])
     vg_dec.load_state_dict(vg_ckpt["decoder_state_dict"])
 
-    # Load Plain VAE baseline (ae_vae_bonus_best.pt)
+    # Load Base AE/VAE baseline checkpoint
     if not args.vae_ckpt.exists():
-        raise FileNotFoundError(f"Plain VAE checkpoint not found at {args.vae_ckpt}.")
+        raise FileNotFoundError(f"Base autoencoder checkpoint not found at {args.vae_ckpt}.")
     vae_ckpt = torch.load(str(args.vae_ckpt), map_location=device, weights_only=False)
     vae_cfg = vae_ckpt.get("config", {})
-    vae_latent_dim = int(vae_cfg.get("latent_dim", 64))
+    vae_latent_dim = int(vae_cfg.get("latent_dim", args.latent_dim))
+    base_is_vae = bool(vae_cfg.get("is_vae", is_vae))
     vae_model = ConvAutoencoder(
         latent_dim=vae_latent_dim,
         channels=tuple(vae_cfg.get("channels", (32, 64, 128))),
-        is_vae=True,
+        is_vae=base_is_vae,
     ).to(device)
     vae_model.load_state_dict(vae_ckpt["model_state_dict"])
 
@@ -1242,19 +1282,19 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
     # Separate 10%-label-only class Gaussians for Step 5 synthetic data export
     cls_g_vg_10 = fit_class_gaussians(z_tr_vg_np[idx_10], y_tr_np[idx_10], num_classes=10, cov_type="shrinkage")
 
-    # Figure 3: 64 N(0, I) samples vs 64 fitted-Gaussian samples (VAE-GAN)
+    # Figure 3: 64 N(0, I) samples vs 64 fitted-Gaussian samples
     n01_64 = generate_prior_samples(vg_dec, args.latent_dim, num_samples=64, seed=args.seed)
     gauss_codes_64 = sample_from_gaussian(g_mu_vg, g_cov_vg, num_samples=64, seed=args.seed)
     gauss_64 = decode_latent_codes(vg_dec, gauss_codes_64, device)
     plot_image_grid_pair(
         n01_64,
         gauss_64,
-        "VAE-GAN: 64 Decoded N(0, I) Samples",
-        "VAE-GAN: 64 Fitted-Gaussian Samples",
-        PROJECT_ROOT / "results" / "figures" / "fig_m2_3_vaegan_prior_vs_gaussian.png",
+        f"{model_family}: 64 Decoded N(0, I) Samples",
+        f"{model_family}: 64 Fitted-Gaussian Samples",
+        PROJECT_ROOT / "results" / "figures" / f"fig_m2_3_{fig_tag}_prior_vs_gaussian.png",
     )
 
-    # Figure 4: Class-conditional sample grids (every class) — Plain VAE vs VAE-GAN
+    # Figure 4: Class-conditional sample grids (every class)
     spc_fid = args.fid_samples // 10  # 500 per class => 5,000 total
     vg_cls_imgs, vg_cls_lbls = generate_class_conditional_samples(vg_dec, cls_g_vg_100, spc_fid, device, seed=args.seed)
     vae_cls_imgs, vae_cls_lbls = generate_class_conditional_samples(vae_model.decoder, cls_g_vae_100, spc_fid, device, seed=args.seed)
@@ -1263,10 +1303,10 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
         vg_cls_imgs[:10 * spc_fid],
         class_names,
         samples_per_class=spc_fid,
-        out_path=PROJECT_ROOT / "results" / "figures" / "fig_m2_4_class_samples_vae_vs_vaegan.png",
+        out_path=PROJECT_ROOT / "results" / "figures" / f"fig_m2_4_class_samples_{base_tag}_vs_{fig_tag}.png",
     )
 
-    # Figure 5: Same VAL images rebuilt by Plain VAE vs VAE-GAN
+    # Figure 5: Same VAL images rebuilt by Base AE/VAE vs Discriminator model
     plot_val_rebuilds_comparison(
         vae_model,
         vg_enc,
@@ -1274,7 +1314,7 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
         val_ds,
         class_names,
         device,
-        out_path=PROJECT_ROOT / "results" / "figures" / "fig_m2_5_val_rebuilds_vae_vs_vaegan.png",
+        out_path=PROJECT_ROOT / "results" / "figures" / f"fig_m2_5_val_rebuilds_{base_tag}_vs_{fig_tag}.png",
     )
 
     # Figure 6: Copy check (nearest TRAIN image by pixel RMSE in [0, 1])
@@ -1282,28 +1322,55 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
     nn_res = find_nearest_train_images(vg_cls_imgs[sample_idx_cc], train_imgs_uint8, num_query=8)
     plot_copy_check(
         nn_res,
-        out_path=PROJECT_ROOT / "results" / "figures" / "fig_m2_6_vaegan_copy_check.png",
-        title="Milestone 2 Figure 6 — VAE-GAN Copy Check (Generated vs Nearest TRAIN)",
+        out_path=PROJECT_ROOT / "results" / "figures" / f"fig_m2_6_{fig_tag}_copy_check.png",
+        title=f"Milestone 2 Figure 6 — {model_family} Copy Check (Generated vs Nearest TRAIN)",
     )
 
     # Export 10%-label-only synthetic pool for Step 5 (ratio 1: 117 per class = 1,170 total)
     syn_10_imgs, syn_10_lbls = generate_class_conditional_samples(vg_dec, cls_g_vg_10, 117, device, seed=args.seed + 7)
-    syn_out = PROJECT_ROOT / "data" / "m2_vaegan_syn_10pct_only.npz"
+    syn_out = PROJECT_ROOT / "data" / f"m2_{fig_tag}_syn_10pct_only.npz"
     np.savez_compressed(syn_out, X_syn=syn_10_imgs, y_syn=syn_10_lbls, seed=args.seed, source_run_id=args.run_id)
     print(f"Saved 10%-label-only synthetic pool ({syn_10_imgs.shape}) to {syn_out}")
 
-    # FID on 5,000 generated images vs ALL TRAIN (11,700) using named library
+    # FID on 5,000 generated images vs ALL TRAIN (11,700) using ONE shared library
     fid_vae = None
     fid_vg = None
+    fid_backend = str(getattr(args, "fid_backend", "torchmetrics")).lower()
+    if fid_backend == "torchmetrics":
+        fid_lib_desc = "torchmetrics.image.fid.FrechetInceptionDistance(feature=2048, normalize=False) [torch-fidelity]"
+    else:
+        fid_lib_desc = "torchvision.models.inception_v3 (DEFAULT pool3 2048-D) + scipy.linalg.sqrtm"
+
     if args.compute_fid:
-        print(f"=== Computing FID-{args.fid_samples} vs all {len(train_imgs_uint8)} TRAIN (torchvision InceptionV3 + scipy sqrtm) ===")
-        inc_net = _get_inception_feature_extractor(device)
-        real_feats = _extract_inception_features(train_imgs_uint8, inc_net, device, batch_size=64)
-        vae_feats = _extract_inception_features(vae_cls_imgs, inc_net, device, batch_size=64)
-        vg_feats = _extract_inception_features(vg_cls_imgs, inc_net, device, batch_size=64)
-        fid_vae = round(compute_fid_from_features(real_feats, vae_feats), 3)
-        fid_vg = round(compute_fid_from_features(real_feats, vg_feats), 3)
-        print(f"FID-{args.fid_samples} (real=all {len(train_imgs_uint8)} TRAIN): Plain VAE = {fid_vae:.3f} | VAE-GAN = {fid_vg:.3f}")
+        print(f"=== Computing FID-{args.fid_samples} vs all {len(train_imgs_uint8)} TRAIN ({fid_backend}) ===")
+        if fid_backend == "torchmetrics":
+            from torchmetrics.image.fid import FrechetInceptionDistance
+
+            fid_metric = FrechetInceptionDistance(feature=2048, normalize=False).to(device)
+            for i in range(0, len(train_imgs_uint8), 128):
+                batch = torch.from_numpy(train_imgs_uint8[i:i + 128]).permute(0, 3, 1, 2).to(device)
+                fid_metric.update(batch, real=True)
+            # Base AE/VAE fake features
+            for i in range(0, len(vae_cls_imgs), 128):
+                batch = torch.from_numpy(vae_cls_imgs[i:i + 128]).permute(0, 3, 1, 2).to(device)
+                fid_metric.update(batch, real=False)
+            fid_vae = round(float(fid_metric.compute().item()), 3)
+            # Reset fake stats only while keeping real TRAIN stats
+            fid_metric.fake_features_sum.zero_()
+            fid_metric.fake_features_cov_sum.zero_()
+            fid_metric.fake_features_num_samples.zero_()
+            for i in range(0, len(vg_cls_imgs), 128):
+                batch = torch.from_numpy(vg_cls_imgs[i:i + 128]).permute(0, 3, 1, 2).to(device)
+                fid_metric.update(batch, real=False)
+            fid_vg = round(float(fid_metric.compute().item()), 3)
+        else:
+            inc_net = _get_inception_feature_extractor(device)
+            real_feats = _extract_inception_features(train_imgs_uint8, inc_net, device, batch_size=64)
+            vae_feats = _extract_inception_features(vae_cls_imgs, inc_net, device, batch_size=64)
+            vg_feats = _extract_inception_features(vg_cls_imgs, inc_net, device, batch_size=64)
+            fid_vae = round(compute_fid_from_features(real_feats, vae_feats), 3)
+            fid_vg = round(compute_fid_from_features(real_feats, vg_feats), 3)
+        print(f"FID-{args.fid_samples} ({fid_backend}, real=all {len(train_imgs_uint8)} TRAIN): Base = {fid_vae:.3f} | {model_family} = {fid_vg:.3f}")
 
     # Classifier Agreement (using M1 best non-pretrained C3 & M1 ResNet-18 ceiling as interim judges)
     stats_path = PROJECT_ROOT / "data" / "splits" / "dataset_stats.json"
@@ -1314,8 +1381,8 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
     agree_vae_r18 = evaluate_classifier_agreement(vae_cls_imgs, vae_cls_lbls, r18_ckpt, stats_path, device)
     agree_vg_r18 = evaluate_classifier_agreement(vg_cls_imgs, vg_cls_lbls, r18_ckpt, stats_path, device)
 
-    # Read VAE baseline training time from M1 run log
-    vae_run_json = PROJECT_ROOT / "results" / "runs" / "ae_vae_bonus.json"
+    # Read base baseline training time from M1 run log
+    vae_run_json = PROJECT_ROOT / "results" / "runs" / f"{base_run_stem}.json"
     vae_train_time = None
     if vae_run_json.exists():
         vae_train_time = json.loads(vae_run_json.read_text(encoding="utf-8")).get("training_time_sec")
@@ -1329,15 +1396,19 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
     table_2_3 = {
         "fid_samples": args.fid_samples,
         "fid_real_set_size": int(len(train_imgs_uint8)),
-        "fid_library": "torchvision.models.inception_v3 (DEFAULT pool3 2048-D) + scipy.linalg.sqrtm",
+        "fid_library": fid_lib_desc,
         "fid_small_sample_note": "FID has positive finite-sample bias when N < 50k; both models are evaluated with identical N=5,000 generated images against ALL 11,700 TRAIN features.",
-        "base_model_rationale": "Milestone 2 Slide 3 explicitly states that for teams that built a VAE (ae_vae_bonus, d=64), posterior means mu serve as latent codes and Step 4 becomes a VAE-GAN.",
+        "base_model_rationale": (
+            "Direct comparison against Team T27's chosen M1 autoencoder (ae_run3_latent256, d=256, deterministic)."
+            if not is_vae
+            else "Milestone 2 Slide 3 explicitly states that for teams that built a VAE (ae_vae_bonus, d=64), posterior means mu serve as latent codes and Step 4 becomes a VAE-GAN."
+        ),
         "agreement_note": "Evaluated with interim M1 classifiers (m1_c3_random_init_100pct_best & m1_c4_resnet18_100pct_best). Re-run agreement once M2 Step 1 best classifier is chosen and downloaded.",
         "copy_check_mean_pixel_rmse": round(float(np.mean([r["pixel_rmse"] for r in nn_res])), 4),
         "copy_check_min_pixel_rmse": round(float(np.min([r["pixel_rmse"] for r in nn_res])), 4),
         "models": [
             {
-                "model": "Plain VAE (M1 ae_vae_bonus, d=64)",
+                "model": base_label,
                 "val_recon_mse_0_1": vae_val_mse,
                 "fid_5000_vs_train": fid_vae,
                 "clf_agreement_m1_c3": round(agree_vae_c3, 4) if agree_vae_c3 is not None else None,
@@ -1346,7 +1417,7 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
                 "params_kept": count_parameters(vae_model)["total"],
             },
             {
-                "model": f"VAE-GAN (Scratch {args.disc_type}, {args.run_id}, d={args.latent_dim})",
+                "model": f"{model_family} (Scratch {args.disc_type}, {args.run_id}, d={args.latent_dim})",
                 "val_recon_mse_0_1": vg_val_mse,
                 "fid_5000_vs_train": fid_vg,
                 "clf_agreement_m1_c3": round(agree_vg_c3, 4) if agree_vg_c3 is not None else None,
@@ -1360,9 +1431,10 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
 
     t23_dir = PROJECT_ROOT / "results" / "tables"
     t23_dir.mkdir(parents=True, exist_ok=True)
-    (t23_dir / "m2_table_2_3_generation.json").write_text(json.dumps(table_2_3, indent=2), encoding="utf-8")
+    t23_stem = f"m2_table_2_3_generation{table_suffix}"
+    (t23_dir / f"{t23_stem}.json").write_text(json.dumps(table_2_3, indent=2), encoding="utf-8")
 
-    with open(t23_dir / "m2_table_2_3_generation.csv", "w", newline="", encoding="utf-8") as f:
+    with open(t23_dir / f"{t23_stem}.csv", "w", newline="", encoding="utf-8") as f:
         fields = list(table_2_3["models"][0].keys()) + ["params_discriminator_discarded"]
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
@@ -1384,44 +1456,62 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
             f"| {_fmt(m['clf_agreement_m1_c3'], pct=True)} | {_fmt(m['clf_agreement_m1_resnet18'], pct=True)} "
             f"| {_fmt(m['training_time_sec'])} | {m['params_kept']:,} |"
         )
-    (t23_dir / "m2_table_2_3_generation.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+    (t23_dir / f"{t23_stem}.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
 
-    # Table 2.4 (Representation Probe): Frozen Linear Probe on VAE vs VAE-GAN encoder mu(x)
-    print("=== Running Representation Probe (Frozen VAE vs VAE-GAN encoder mu) ===")
+    # Table 2.4 (Representation Probe): Frozen Linear Probe on Base vs Discriminator encoder
+    print(f"=== Running Representation Probe (Frozen {base_tag} vs {fig_tag} encoder) ===")
     vaegan_probe = evaluate_frozen_linear_probe(vg_enc, train_eval_loader, val_loader, test_loader)
     vae_probe = evaluate_frozen_linear_probe(vae_model.encoder, train_eval_loader, val_loader, test_loader)
     table_2_4 = {
-        "vae_baseline": {k: round(v, 6) for k, v in vae_probe.items()},
-        "vae_gan": {k: round(v, 6) for k, v in vaegan_probe.items()},
+        "base_baseline": {k: round(v, 6) for k, v in vae_probe.items()},
+        "disc_model": {k: round(v, 6) for k, v in vaegan_probe.items()},
     }
-    (t23_dir / "m2_table_2_4_vaegan_probe.json").write_text(json.dumps(table_2_4, indent=2), encoding="utf-8")
+    p_stem = "m2_table_2_4_vaegan_probe" if is_vae else "m2_table_2_4_aegan_run3_probe"
+    (t23_dir / f"{p_stem}.json").write_text(json.dumps(table_2_4, indent=2), encoding="utf-8")
     p_md = [
-        "| Frozen Encoder (`mu(x)`) | VAL Top-1 Acc | VAL Macro-F1 | TEST Top-1 Acc | TEST Macro-F1 |",
+        "| Frozen Encoder | VAL Top-1 Acc | VAL Macro-F1 | TEST Top-1 Acc | TEST Macro-F1 |",
         "|---|---:|---:|---:|---:|",
-        f"| Plain VAE (`ae_vae_bonus`) | {vae_probe['val_top1_acc']*100:.2f}% | {vae_probe['val_macro_f1']:.4f} | {vae_probe['test_top1_acc']*100:.2f}% | {vae_probe['test_macro_f1']:.4f} |",
-        f"| VAE-GAN (`{args.run_id}`) | {vaegan_probe['val_top1_acc']*100:.2f}% | {vaegan_probe['val_macro_f1']:.4f} | {vaegan_probe['test_top1_acc']*100:.2f}% | {vaegan_probe['test_macro_f1']:.4f} |",
+        f"| {base_label} | {vae_probe['val_top1_acc']*100:.2f}% | {vae_probe['val_macro_f1']:.4f} | {vae_probe['test_top1_acc']*100:.2f}% | {vae_probe['test_macro_f1']:.4f} |",
+        f"| {model_family} (`{args.run_id}`) | {vaegan_probe['val_top1_acc']*100:.2f}% | {vaegan_probe['val_macro_f1']:.4f} | {vaegan_probe['test_top1_acc']*100:.2f}% | {vaegan_probe['test_macro_f1']:.4f} |",
     ]
-    (t23_dir / "m2_table_2_4_vaegan_probe.md").write_text("\n".join(p_md) + "\n", encoding="utf-8")
-    print("=== Done! Generated all M2 Step 4 tables, figures, run logs, and 10% synthetic pool. ===")
+    (t23_dir / f"{p_stem}.md").write_text("\n".join(p_md) + "\n", encoding="utf-8")
+    print(f"=== Done! Generated {t23_stem}, {p_stem}, figures, run logs, and 10% synthetic pool. ===")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Hazem M2 Step 4: Scratch Discriminator / VAE-GAN")
+    parser = argparse.ArgumentParser(description="Hazem M2 Step 4: Scratch Discriminator / AE-GAN & VAE-GAN")
     parser.add_argument("--npz", type=Path, default=PROJECT_ROOT / "data" / "imagenet10_64x64.npz")
-    parser.add_argument("--vae-ckpt", type=Path, default=PROJECT_ROOT / "checkpoints" / "ae_vae_bonus_best.pt")
-    parser.add_argument("--run-id", type=str, default="m2_vaegan_stable")
+    parser.add_argument("--vae-ckpt", type=Path, default=None, help="Base AE/VAE checkpoint (auto-selected by --no-vae if omitted).")
+    parser.add_argument("--run-id", type=str, default=None, help="Run ID (auto-selected by --no-vae if omitted).")
     parser.add_argument("--disc-type", choices=["dcgan", "patch"], default="dcgan")
     parser.add_argument("--epochs", type=int, default=30)
     parser.add_argument("--fail-epochs", type=int, default=15)
     parser.add_argument("--batch-size", type=int, default=128)
-    parser.add_argument("--latent-dim", type=int, default=64)
+    parser.add_argument("--latent-dim", type=int, default=None, help="Latent dim (64 for VAE, 256 for --no-vae Run 3).")
     parser.add_argument("--fid-samples", type=int, default=5000)
+    parser.add_argument("--fid-backend", choices=["torchmetrics", "scipy"], default="torchmetrics")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--no-vae", dest="is_vae", action="store_false", help="Train deterministic AE + Discriminator against Run 3 (d=256).")
     parser.add_argument("--eval-only", action="store_true")
     parser.add_argument("--skip-failure-study", dest="run_failure_study", action="store_false")
     parser.add_argument("--skip-fid", dest="compute_fid", action="store_false")
-    parser.set_defaults(run_failure_study=True, compute_fid=True)
+    parser.set_defaults(is_vae=True, run_failure_study=True, compute_fid=True)
     args = parser.parse_args()
+
+    if args.is_vae:
+        if args.vae_ckpt is None:
+            args.vae_ckpt = PROJECT_ROOT / "checkpoints" / "ae_vae_bonus_best.pt"
+        if args.run_id is None:
+            args.run_id = "m2_vaegan_stable"
+        if args.latent_dim is None:
+            args.latent_dim = 64
+    else:
+        if args.vae_ckpt is None:
+            args.vae_ckpt = PROJECT_ROOT / "checkpoints" / "ae_run3_latent256_best.pt"
+        if args.run_id is None:
+            args.run_id = "m2_aegan_run3_d256"
+        if args.latent_dim is None:
+            args.latent_dim = 256
 
     if not args.npz.exists():
         raise FileNotFoundError(

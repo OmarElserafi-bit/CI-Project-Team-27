@@ -1,0 +1,14 @@
+{
+  "base_baseline": {
+    "val_top1_acc": 0.374615,
+    "val_macro_f1": 0.368821,
+    "test_top1_acc": 0.338,
+    "test_macro_f1": 0.334028
+  },
+  "disc_model": {
+    "val_top1_acc": 0.433077,
+    "val_macro_f1": 0.423774,
+    "test_top1_acc": 0.394,
+    "test_macro_f1": 0.37715
+  }
+}
