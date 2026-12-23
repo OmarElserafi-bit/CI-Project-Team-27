@@ -250,7 +250,7 @@ def evaluate_listed_checkpoint(
         }
 
     # Case 3b: Milestone 2 Scratch SmallResNet64 Classifier
-    if "smallresnet64" in model_name.lower() or run_id.startswith("m2_resnet"):
+    if "smallresnet64" in model_name.lower() or run_id.startswith("m2_resnet") or run_id.startswith("m2_best_classifier_resnet"):
         from src.m2_resnet import SmallResNet64
 
         cfg = blob.get("config", {})
@@ -276,8 +276,12 @@ def evaluate_listed_checkpoint(
             "metrics": m_eval,
         }
 
-    # Case 3c: Milestone 2 Scratch SmallViT64 Classifier
-    if "smallvit64" in model_name.lower() or run_id.startswith("m2_vit"):
+    # Case 3c: Milestone 2 Scratch SmallViT64 Classifier (Youssef)
+    if (
+        "smallvit64" in model_name.lower()
+        or run_id.startswith("m2_vit")
+        or run_id.startswith("m2_best_classifier_vit")
+    ):
         from src.m2_vit import SmallViT64
 
         cfg = blob.get("config", {})
@@ -305,6 +309,40 @@ def evaluate_listed_checkpoint(
             "sha256_verified": sha_ok,
             "split": split,
             "family": "m2_small_vit64",
+            "metrics": m_eval,
+        }
+
+    # Case 3d: Milestone 2 Scratch SmallEfficientNet64 Classifier (Moaz)
+    if (
+        "smallefficientnet64" in model_name.lower()
+        or run_id.startswith("m2_effnet")
+        or run_id.startswith("m2_best_classifier_effnet")
+    ):
+        from src.m2_effnet import DEFAULT_STAGE_SPECS, SmallEfficientNet64
+
+        cfg = blob.get("config", {})
+        raw_specs = cfg.get("stage_specs", DEFAULT_STAGE_SPECS)
+        stage_specs = tuple((int(c), int(n), int(s), int(e)) for c, n, s, e in raw_specs)
+        model_eff = SmallEfficientNet64(
+            num_classes=int(cfg.get("num_classes", 10)),
+            stem_channels=int(cfg.get("stem_channels", 32)),
+            head_channels=int(cfg.get("head_channels", 320)),
+            stage_specs=stage_specs,
+            dropout=float(cfg.get("dropout", 0.1)),
+        ).to(device)
+        model_eff.load_state_dict(blob["model_state_dict"])
+        mean, std = load_train_channel_stats(target_npz)
+        _, eval_tf = build_fair_image_transforms(mean, std)
+        ds = NPZImageDataset(target_npz, split=split, transform=eval_tf)
+        loader = DataLoader(ds, batch_size=128, shuffle=False, num_workers=0)
+        m_eval = evaluate_image_classifier(model_eff, loader, device=device)
+        return {
+            "checkpoint_id": row["checkpoint_id"],
+            "run_id": run_id,
+            "file": ckpt_path.name,
+            "sha256_verified": sha_ok,
+            "split": split,
+            "family": "m2_small_efficientnet64",
             "metrics": m_eval,
         }
 

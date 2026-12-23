@@ -1,0 +1,63 @@
+{
+  "member": "Moaz",
+  "milestone": "M2",
+  "architecture": "SmallEfficientNet64",
+  "num_classes": 10,
+  "stem_channels": 32,
+  "head_channels": 320,
+  "stage_specs": [
+    [24, 1, 1, 1],
+    [24, 2, 2, 6],
+    [48, 3, 2, 6],
+    [96, 2, 1, 6],
+    [160, 2, 2, 6]
+  ],
+  "batch_size": 128,
+  "max_steps": 2730,
+  "eval_every_steps": 91,
+  "patience_evals": 8,
+  "seed": 42,
+  "trials": [
+    {
+      "trial_id": 1,
+      "run_id": "m2_effnet_trial1",
+      "optimizer": "adamw",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "dropout": 0.1,
+      "scheduler": "cosine",
+      "note": "Baseline AdamW (lr=1e-3, wd=1e-4, dropout=0.1)"
+    },
+    {
+      "trial_id": 2,
+      "run_id": "m2_effnet_trial2",
+      "optimizer": "adamw",
+      "lr": 0.002,
+      "weight_decay": 0.0001,
+      "dropout": 0.1,
+      "scheduler": "cosine",
+      "note": "Higher-LR AdamW for depthwise-separable BN blocks (lr=2e-3, wd=1e-4, dropout=0.1)"
+    },
+    {
+      "trial_id": 3,
+      "run_id": "m2_effnet_trial3",
+      "optimizer": "adamw",
+      "lr": 0.001,
+      "weight_decay": 0.01,
+      "dropout": 0.2,
+      "scheduler": "cosine",
+      "note": "Regularized AdamW (lr=1e-3, wd=1e-2, dropout=0.2)"
+    },
+    {
+      "trial_id": 4,
+      "run_id": "m2_effnet_trial4",
+      "optimizer": "sgd_nesterov",
+      "lr": 0.05,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "dropout": 0.1,
+      "scheduler": "cosine",
+      "note": "SGD+Nesterov contrast (lr=5e-2, mom=0.9, wd=5e-4, dropout=0.1)"
+    }
+  ]
+}
