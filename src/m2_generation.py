@@ -189,10 +189,10 @@ def load_classifier(ckpt_path: Path, device):
         from src.m2_resnet import SmallResNet64
         clf = SmallResNet64(num_classes=int(cfg.get("num_classes", 10)), channels=tuple(cfg.get("channels", (32, 64, 128, 256))),
                             blocks_per_stage=tuple(cfg.get("blocks_per_stage", (2, 2, 2, 2))), dropout=float(cfg.get("dropout", 0.0)))
-    elif cfg.get("architecture") == "SmallEfficientNet64":
-        from src.m2_effnet import SmallEfficientNet64
-        clf = SmallEfficientNet64(num_classes=int(cfg.get("num_classes", 10)), stem_channels=int(cfg.get("stem_channels", 32)),
-                                  head_channels=int(cfg.get("head_channels", 320)), stage_specs=cfg["stage_specs"],
+    elif cfg.get("architecture") in ("SmallEfficientNet64", "effnet"):
+        from src.m2_effnet import DEFAULT_STAGE_SPECS, SmallEfficientNet64
+        clf = SmallEfficientNet64(num_classes=int(cfg.get("num_classes", 10)), stem_channels=int(cfg.get("stem_channels") or 32),
+                                  head_channels=int(cfg.get("head_channels") or 320), stage_specs=cfg.get("stage_specs") or DEFAULT_STAGE_SPECS,
                                   dropout=float(cfg.get("dropout", 0.1)))
     else:
         from src.classifiers_end2end import EncoderClassifier
