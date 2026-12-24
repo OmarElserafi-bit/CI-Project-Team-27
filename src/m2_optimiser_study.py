@@ -201,6 +201,32 @@ def run_optimiser_sweep(
         for lr in spec["lrs"]:
             lr_tag = format_lr_tag(lr)
             run_id = f"m2_opt_{arch}_{opt_key}_lr{lr_tag}_s{seed}"
+            existing_json = r_dir / f"{run_id}.json"
+            existing_ckpt = c_dir / f"{run_id}_best.pt"
+            if existing_json.exists() and existing_ckpt.exists():
+                prev = json.loads(existing_json.read_text(encoding="utf-8"))
+                if prev.get("status") == "completed":
+                    pm = prev.get("metrics", {})
+                    print(
+                        f"\n[Optimiser Sweep] Skipping completed {run_id} "
+                        f"(VAL Acc={pm.get('val_top1_acc', 0)*100:.2f}% | VAL F1={pm.get('val_macro_f1', 0):.4f})",
+                        flush=True,
+                    )
+                    summaries.append(
+                        {
+                            "run_id": run_id,
+                            "optimizer": opt_key,
+                            "display_name": spec["display_name"],
+                            "lr": lr,
+                            "seed": seed,
+                            "val_top1_acc": pm.get("val_top1_acc", 0.0),
+                            "val_macro_f1": pm.get("val_macro_f1", 0.0),
+                            "steps_to_90pct_best_val_acc": pm.get("steps_to_90pct_best_val_acc", 0),
+                            "training_time_sec": prev.get("training_time_sec", 0.0),
+                            "peak_gpu_memory_mb": prev.get("peak_gpu_memory_mb", 0.0),
+                        }
+                    )
+                    continue
             set_seed(seed)
             gen = torch.Generator()
             gen.manual_seed(seed)
@@ -383,6 +409,23 @@ def finalize_optimiser_study(
     # Highest-VAL seed run -> evaluated ONCE on TEST ("the best classifier", Slide 17)
     best_seed_rec = max(seed_records, key=lambda r: float(r["metrics"]["val_macro_f1"]))
     best_seed_ckpt = c_dir / f"{best_seed_rec['run_id']}_best.pt"
+    if not best_seed_ckpt.exists():
+        # If the winning s42 checkpoint was run on another teammate's machine, materialize it locally
+        orig_lrs = list(OPTIMISER_SPECS[best_opt]["lrs"])
+        try:
+            OPTIMISER_SPECS[best_opt]["lrs"] = [best_lr]
+            run_optimiser_sweep(
+                arch=arch,
+                optimizers=[best_opt],
+                npz_path=npz_path,
+                dropout=dropout,
+                member=member,
+                seed=int(best_seed_rec.get("seed", 42)),
+                ckpt_dir=c_dir,
+                runs_dir=r_dir,
+            )
+        finally:
+            OPTIMISER_SPECS[best_opt]["lrs"] = orig_lrs
     canonical_id = f"m2_best_classifier_{arch}_{best_opt}"
     canonical_ckpt = c_dir / f"{canonical_id}.pt"
     shutil.copy2(best_seed_ckpt, canonical_ckpt)
