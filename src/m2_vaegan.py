@@ -1032,8 +1032,10 @@ def plot_class_samples_comparison(
     class_names: list[str],
     samples_per_class: int,
     out_path: Path,
+    base_label: str = "Plain VAE",
+    gan_label: str = "VAE-GAN (Scratch D)",
 ) -> None:
-    """Figure 4: Side-by-side class-conditional samples (every class) from VAE vs VAE-GAN."""
+    """Figure 4: Side-by-side class-conditional samples (every class) from the base model vs the discriminator model."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     n_cls = len(class_names)
     k = min(4, samples_per_class)
@@ -1046,7 +1048,7 @@ def plot_class_samples_comparison(
             ax_l.set_xticks([])
             ax_l.set_yticks([])
             if c == 0 and j == k // 2:
-                ax_l.set_title("Plain VAE", fontweight="bold")
+                ax_l.set_title(base_label, fontweight="bold")
             if j == 0:
                 ax_l.set_ylabel(f"{c}: {class_names[c][:12]}", fontsize=7.5, rotation=0, labelpad=48, va="center")
 
@@ -1055,9 +1057,9 @@ def plot_class_samples_comparison(
             ax_r.set_xticks([])
             ax_r.set_yticks([])
             if c == 0 and j == k // 2:
-                ax_r.set_title("VAE-GAN (Scratch D)", fontweight="bold")
+                ax_r.set_title(gan_label, fontweight="bold")
 
-    plt.suptitle("Milestone 2 Figure 4 — Class-Conditional Samples: Plain VAE vs. VAE-GAN", fontweight="bold")
+    plt.suptitle(f"Milestone 2 Figure 4 — Class-Conditional Samples: {base_label} vs. {gan_label}", fontweight="bold")
     plt.tight_layout(rect=[0, 0, 1, 0.97])
     plt.savefig(out_path, dpi=150)
     plt.close(fig)
@@ -1072,8 +1074,10 @@ def plot_val_rebuilds_comparison(
     class_names: list[str],
     device: torch.device,
     out_path: Path,
+    base_label: str = "Plain VAE",
+    gan_label: str = "VAE-GAN",
 ) -> None:
-    """Figure 5: Same VAL images rebuilt by Plain VAE vs. VAE-GAN side by side."""
+    """Figure 5: Same VAL images rebuilt by the base model vs. the discriminator model side by side."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     vae_model.to(device).eval()
     vaegan_enc.to(device).eval()
@@ -1100,9 +1104,9 @@ def plot_val_rebuilds_comparison(
             if row == 0:
                 ax.set_title(class_names[c][:11], fontsize=8)
     axes[0, 0].set_ylabel("Original VAL", fontsize=9, fontweight="bold")
-    axes[1, 0].set_ylabel("Plain VAE", fontsize=9, fontweight="bold")
-    axes[2, 0].set_ylabel("VAE-GAN", fontsize=9, fontweight="bold")
-    plt.suptitle("Milestone 2 Figure 5 — Same VAL Image Reconstructions: Original vs. Plain VAE vs. VAE-GAN", fontweight="bold")
+    axes[1, 0].set_ylabel(base_label, fontsize=9, fontweight="bold")
+    axes[2, 0].set_ylabel(gan_label, fontsize=9, fontweight="bold")
+    plt.suptitle(f"Milestone 2 Figure 5 — Same VAL Image Reconstructions: Original vs. {base_label} vs. {gan_label}", fontweight="bold")
     plt.tight_layout(rect=[0, 0, 1, 0.94])
     plt.savefig(out_path, dpi=150)
     plt.close(fig)
@@ -1304,6 +1308,8 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
         class_names,
         samples_per_class=spc_fid,
         out_path=PROJECT_ROOT / "results" / "figures" / f"fig_m2_4_class_samples_{base_tag}_vs_{fig_tag}.png",
+        base_label="Plain VAE" if is_vae else "Chosen AE (Run 3)",
+        gan_label="VAE-GAN (Scratch D)" if is_vae else "AE-GAN (Scratch D)",
     )
 
     # Figure 5: Same VAL images rebuilt by Base AE/VAE vs Discriminator model
@@ -1315,6 +1321,8 @@ def run_full_m2_step4(args: argparse.Namespace) -> None:
         class_names,
         device,
         out_path=PROJECT_ROOT / "results" / "figures" / f"fig_m2_5_val_rebuilds_{base_tag}_vs_{fig_tag}.png",
+        base_label="Plain VAE" if is_vae else "Chosen AE (Run 3)",
+        gan_label="VAE-GAN" if is_vae else "AE-GAN",
     )
 
     # Figure 6: Copy check (nearest TRAIN image by pixel RMSE in [0, 1])

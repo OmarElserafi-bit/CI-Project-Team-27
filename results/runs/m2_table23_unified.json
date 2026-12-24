@@ -1,0 +1,78 @@
+{
+  "run_id": "m2_table23_unified",
+  "member": "Hazem",
+  "status": "completed",
+  "commit_hash": "92a5043",
+  "timestamp_utc": "2026-12-24T18:21:28.197151+00:00",
+  "seed": 42,
+  "gpu": "NVIDIA GeForce RTX 2060",
+  "hardware": {
+    "os": "Linux 6.8.0-149-generic",
+    "python": "3.10.12",
+    "torch": "2.5.1+cu121",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 2060",
+    "gpu_vram_gb": 5.6
+  },
+  "sessions": 3,
+  "training_time_sec": 0.0,
+  "peak_gpu_memory_mb": 0.0,
+  "config": {
+    "seed": 42,
+    "fid_samples": 5000,
+    "fid_reference": "all 11,700 TRAIN images",
+    "fid_library": "torchmetrics FrechetInceptionDistance (feature=2048, torch-fidelity)",
+    "fid_samples_from": "global Gaussian fitted to TRAIN codes (full covariance)",
+    "agreement_samples": "500 per class, per-class Ledoit-Wolf Gaussian",
+    "classifier": "m2_effnet_100pct_best.pt"
+  },
+  "metrics": {
+    "chosen_ae_run3": {
+      "val_recon_mse_per_pixel": 0.007792171056453998,
+      "fid_fitted_gaussian": 232.2334747314453,
+      "fid_N0I_reference": 336.3168029785156,
+      "classifier_agreement": {
+        "overall": 0.2479999976232648,
+        "per_class": {
+          "0": 0.0560000017285347,
+          "1": 0.5460000038146973,
+          "2": 0.4699999988079071,
+          "3": 0.7139999866485596,
+          "4": 0.38999998569488525,
+          "5": 0.014000000432133675,
+          "6": 0.01600000075995922,
+          "7": 0.04600000008940697,
+          "8": 0.01600000075995922,
+          "9": 0.21199999749660492
+        }
+      },
+      "copy_check_rmse_min": 0.15030024945735931,
+      "copy_check_rmse_mean": 0.1924525260925293,
+      "training_time_sec": 70.371
+    },
+    "aegan_run3": {
+      "val_recon_mse_per_pixel": 0.012278130925618686,
+      "fid_fitted_gaussian": 258.51446533203125,
+      "fid_N0I_reference": 328.4751892089844,
+      "classifier_agreement": {
+        "overall": 0.233800002746284,
+        "per_class": {
+          "0": 0.052000001072883606,
+          "1": 0.2160000056028366,
+          "2": 0.6480000019073486,
+          "3": 0.5820000171661377,
+          "4": 0.2939999997615814,
+          "5": 0.014000000432133675,
+          "6": 0.019999999552965164,
+          "7": 0.09200000017881393,
+          "8": 0.035999998450279236,
+          "9": 0.3840000033378601
+        }
+      },
+      "copy_check_rmse_min": 0.1508057713508606,
+      "copy_check_rmse_mean": 0.21623035818338393,
+      "training_time_sec": 2259.545,
+      "params_discriminator_discarded": 2764737
+    }
+  }
+}
