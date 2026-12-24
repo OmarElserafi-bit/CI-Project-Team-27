@@ -109,5 +109,11 @@
 ---
 
 ## Study 7: Milestone 2 — Step 5: Synthetic Usefulness (Table 2.4)
-- **Author:** *(Youssef — to be filled before running Step 5)*
-- **Predictions:** *(Pending)*
+- **Author:** Youssef Khayrat
+- **Status:** Committed prior to executing the 6 Step 5 runs (`Ratio 0` vs `Ratio 1` x 3 seeds `42, 123, 999`)
+- **Setup:** Best Milestone 2 classifier (`SmallEfficientNet64`, `789,066` params, random init) trained on the `10%` labelled `TRAIN` split (`1,170` images, `~117`/class) with the fixed best optimiser, `max_steps = 2730`, `batch_size = 128`, `eval_every_steps = 91`, `patience = 8`, identical augmentation, and `TRAIN`-only channel normalisation. Synthetic images are drawn from the lower-FID generator in Table 2.3 (`ae_run3_latent256_best.pt`, `d = 256`, FID-5000 = `233.59` vs AE-GAN `255.16`) via `src.m2_generation.fit_gaussian` / `sample_gaussian` / `decode`, with per-class Ledoit-Wolf Gaussians fitted **exclusively on the `10%` labelled `TRAIN` codes (`~117`/class)** so zero unlabelled-90% labels are leaked. Statistical significance is judged by `|Mean_1 - Mean_0| > max(SD_1, SD_0)`.
+- **Predictions (Youssef Khayrat):**
+  1. **Ratio 1 vs Ratio 0 (`VAL` & `TEST` Macro-F1):** I expect **no real positive gain — and likely a small drop (`-1` to `-5` percentage points) or statistical tie (`|Mean_1 - Mean_0| <= max(SD_1, SD_0)`)** when adding 1 generated image per real labelled image (`Ratio 1`, `1,170 real + 1,170 generated`). Because the lower-FID generator (`ae_run3_latent256`) still has high FID (`~233.6`) and modest classifier agreement (`24.96%` under `SmallEfficientNet64`), its decoded samples are blurry colour/background blends that often lack sharp object structure — and fitting `d = 256` class Gaussians on only `~117` labelled codes per class further limits class fidelity. Training with 50% blurry synthetic images is therefore more likely to introduce label/domain noise than to improve decision boundaries.
+  2. **Absolute 10%-Label Performance & Variance:** On `Ratio 0` (real 10% only), `SmallEfficientNet64` should land around **55%-68% `VAL` / `TEST` Macro-F1** (above Milestone 1's shallow 3-layer CNN at 10% labels, `~55.7% VAL`, due to stronger depthwise-separable inductive bias) with moderate 3-seed spread (`SD ~ 1%-3%`).
+  3. **What Would Change the Prediction:** If `Ratio 1` beats `Ratio 0` by more than `max(SD_1, SD_0)` on `VAL` and `TEST` Macro-F1, it would show that even low-frequency autoencoder samples act as a useful colour/background regulariser against overfitting when only `117` labelled images per class are available.
+
