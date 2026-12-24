@@ -297,7 +297,7 @@ def run_step5_study(
     ae_ckpt: Path,
     arch: str = "effnet",
     optimizer_key: str = "sgd_nesterov",
-    lr: float = 0.05,
+    lr: float = 0.1,
     weight_decay: float | None = None,
     dropout: float = 0.1,
     class_cov: str = "ledoit",
@@ -567,7 +567,7 @@ def main() -> None:
     parser.add_argument("--ae-ckpt", type=Path, default=PROJECT_ROOT / "checkpoints" / "ae_run3_latent256_best.pt")
     parser.add_argument("--arch", type=str, default="effnet")
     parser.add_argument("--optimizer", type=str, default="sgd_nesterov")
-    parser.add_argument("--lr", type=float, default=0.05)
+    parser.add_argument("--lr", type=float, default=0.1)
     parser.add_argument("--weight-decay", type=float, default=None)
     parser.add_argument("--dropout", type=float, default=0.1)
     parser.add_argument("--class-cov", type=str, default="ledoit", choices=["ledoit", "diag", "full"])
