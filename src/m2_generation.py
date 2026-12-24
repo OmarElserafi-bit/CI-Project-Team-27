@@ -212,8 +212,8 @@ def classifier_agreement(clf, mean, std, samples_by_class, device) -> dict:
     ok = {}
     for c, imgs in samples_by_class.items():
         preds = []
-        for i in range(0, len(imgs), 256):
-            x = (imgs[i:i + 256].to(device) - mean) / std
+        for i in range(0, len(imgs), 64):
+            x = (imgs[i:i + 64].to(device) - mean) / std
             preds.append(clf(x).argmax(1).cpu())
         ok[c] = float((torch.cat(preds) == c).float().mean())
     return {"overall": float(np.mean(list(ok.values()))), "per_class": ok}
