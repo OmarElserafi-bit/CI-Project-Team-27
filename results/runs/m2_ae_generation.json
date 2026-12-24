@@ -1,0 +1,63 @@
+{
+  "run_id": "m2_ae_generation",
+  "member": "Mohammed",
+  "status": "completed",
+  "commit_hash": "5be2833",
+  "timestamp_utc": "2026-12-24T00:39:48.812613+00:00",
+  "seed": 42,
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "hardware": {
+    "os": "Linux 6.8.0-149-generic",
+    "python": "3.10.12",
+    "torch": "2.5.1+cu121",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "gpu_vram_gb": 5.67
+  },
+  "sessions": 1,
+  "training_time_sec": 95.5,
+  "peak_gpu_memory_mb": 0.0,
+  "config": {
+    "seed": 42,
+    "checkpoint": "checkpoints/ae_run3_latent256_best.pt",
+    "latent_dim": 256,
+    "global_cov": "full",
+    "class_cov": "ledoit",
+    "n_generated_for_fid": 5000,
+    "fid_library": "torchmetrics FrechetInceptionDistance (feature=2048) vs all TRAIN images",
+    "classifier_ckpt": "m2_effnet_100pct_best.pt"
+  },
+  "metrics": {
+    "val_recon_mse_per_pixel": 0.007792147122896635,
+    "fid_fitted_gaussian": 233.59246826171875,
+    "fid_N0I_reference": 337.5425720214844,
+    "classifier_agreement": {
+      "overall": 0.24960000179708003,
+      "per_class": {
+        "0": 0.06599999964237213,
+        "1": 0.5920000076293945,
+        "2": 0.4519999921321869,
+        "3": 0.7620000243186951,
+        "4": 0.3619999885559082,
+        "5": 0.017999999225139618,
+        "6": 0.014000000432133675,
+        "7": 0.04800000041723251,
+        "8": 0.009999999776482582,
+        "9": 0.1720000058412552
+      }
+    },
+    "copy_check_rmse_selected": [
+      0.18809038400650024,
+      0.10113264620304108,
+      0.19810296595096588,
+      0.19769293069839478,
+      0.21199524402618408,
+      0.20191460847854614,
+      0.22276803851127625,
+      0.17877252399921417,
+      0.2134595811367035,
+      0.20129916071891785
+    ],
+    "ae_training_time_sec": 70.371
+  }
+}

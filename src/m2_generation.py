@@ -230,6 +230,19 @@ def val_recon_mse(model, val_ds, device) -> float:
     return se / n
 
 
+def write_run_record(res: dict, tag: str, seed: int) -> Path:
+    """results/runs/m2_<tag>_generation.json: one record per generation run (slide 41)."""
+    from src.utils import save_run_record
+    config = {"seed": seed, "checkpoint": res["checkpoint"], "latent_dim": res["latent_dim"], "global_cov": res["global_cov"],
+              "class_cov": res["class_cov"], "n_generated_for_fid": res["n_generated_for_fid"],
+              "fid_library": "torchmetrics FrechetInceptionDistance (feature=2048) vs all TRAIN images",
+              "classifier_ckpt": res.get("classifier_ckpt")}
+    metrics = {k: res[k] for k in ("val_recon_mse_per_pixel", "fid_fitted_gaussian", "fid_N0I_reference", "classifier_agreement",
+                                   "copy_check_rmse_selected", "ae_training_time_sec") if k in res}
+    return save_run_record(run_id=f"m2_{tag}_generation", member="Mohammed", config=config, metrics=metrics,
+                           session_time_sec=float(res.get("generation_seconds", 0.0)), peak_gpu_memory_mb=0.0)
+
+
 def main():
     p = argparse.ArgumentParser(description="Milestone 2 Step 3: generate new images from the chosen autoencoder (Gaussian fitted to TRAIN codes)")
     p.add_argument("--checkpoint", type=Path, default=PROJECT_ROOT / "checkpoints" / "ae_run3_latent256_best.pt")
@@ -239,7 +252,11 @@ def main():
     p.add_argument("--n-fid", type=int, default=N_FID)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--tag", default="ae")
+    p.add_argument("--record-only", action="store_true", help="write results/runs/ JSON from the existing table file and exit")
     a = p.parse_args()
+    if a.record_only:
+        print(write_run_record(json.loads((TAB_DIR / f"table_2_3_generation_{a.tag}.json").read_text()), a.tag, a.seed))
+        return
 
     set_seed(a.seed)
     rng = np.random.default_rng(a.seed)
@@ -295,6 +312,7 @@ def main():
     res["generation_seconds"] = round(time.time() - t0, 1)
     out = TAB_DIR / f"table_2_3_generation_{a.tag}.json"
     out.write_text(json.dumps(res, indent=2), encoding="utf-8")
+    write_run_record(res, a.tag, a.seed)
     print(json.dumps(res, indent=2))
 
 
